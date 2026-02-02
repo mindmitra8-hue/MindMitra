@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity | Your mind doesn't have to be loud</title>
+    <meta name="description"
+        content="A space for mental peace and clarity. Ghost chat, dashboard, and community testimonials.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="grain-overlay"></div>
+
+    <nav class="navbar">
+        <div class="logo-container">
+            <svg class="logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 85C50 85 20 75 20 45C20 25 35 15 50 15C65 15 80 25 80 45C80 75 50 85 50 85Z" stroke="white"
+                    stroke-width="2" stroke-linejoin="round" />
+                <path d="M50 25V75M35 35C35 35 40 45 50 45C60 45 65 35 65 35" stroke="white" stroke-width="2"
+                    stroke-linecap="round" />
+                <path d="M30 60C35 65 45 65 50 65C55 65 65 65 70 60" stroke="white" stroke-width="2"
+                    stroke-linecap="round" />
+                <path d="M25 45H75" stroke="white" stroke-opacity="0.3" stroke-width="1" />
+            </svg>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="testimonials.html">Testimonials</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <button class="btn-ghost" onclick="window.location.href='ghost-chat.html'">Ghost chat</button>
+        </div>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                The World is loud.<br>
+                <span class="highlight">Your mind doesn't have to be.</span>
+            </h1>
+            <button class="btn-primary">
+                Begin with clarity
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="hero-visual">
+            <div class="clarity-visual">
+                <div class="floating-orb orb-1"></div>
+                <div class="floating-orb orb-2"></div>
+                <div class="floating-orb orb-3"></div>
+                <div class="center-glow"></div>
+                <div class="particles">
+                    <div class="particle" style="--delay: 0s; --x: 20%; --y: 30%;"></div>
+                    <div class="particle" style="--delay: 0.5s; --x: 70%; --y: 50%;"></div>
+                    <div class="particle" style="--delay: 1s; --x: 40%; --y: 70%;"></div>
+                    <div class="particle" style="--delay: 1.5s; --x: 80%; --y: 20%;"></div>
+                    <div class="particle" style="--delay: 2s; --x: 30%; --y: 80%;"></div>
+                    <div class="particle" style="--delay: 2.5s; --x: 60%; --y: 40%;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module" src="/main.js"></script>
+</body>
+
+</html>

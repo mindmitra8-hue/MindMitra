@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | Clarity - Our Mission for Mental Wellness</title>
+    <meta name="description"
+        content="Learn about Clarity's mission to make mental health support accessible, anonymous, and judgment-free for everyone.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="about.css">
+</head>
+
+<body>
+    <div class="grain-overlay"></div>
+
+    <nav class="navbar">
+        <div class="logo-container">
+            <a href="index.html">
+                <svg class="logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50 85C50 85 20 75 20 45C20 25 35 15 50 15C65 15 80 25 80 45C80 75 50 85 50 85Z"
+                        stroke="white" stroke-width="2" stroke-linejoin="round" />
+                    <path d="M50 25V75M35 35C35 35 40 45 50 45C60 45 65 35 65 35" stroke="white" stroke-width="2"
+                        stroke-linecap="round" />
+                    <path d="M30 60C35 65 45 65 50 65C55 65 65 65 70 60" stroke="white" stroke-width="2"
+                        stroke-linecap="round" />
+                    <path d="M25 45H75" stroke="white" stroke-opacity="0.3" stroke-width="1" />
+                </svg>
+            </a>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="about.html" class="active">About</a></li>
+            <li><a href="testimonials.html">Testimonials</a></li>
+        </ul>
+
+        <div class="nav-actions">
+            <button class="btn-ghost" onclick="window.location.href='ghost-chat.html'">Ghost chat</button>
+        </div>
+    </nav>
+
+    <main class="about-container">
+        <!-- Hero Section -->
+        <section class="about-hero">
+            <div class="hero-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                        d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                        fill="url(#badge-gradient)" />
+                    <defs>
+                        <linearGradient id="badge-gradient" x1="4.4" y1="4.61" x2="20.84" y2="21.23"
+                            gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#a855f7" />
+                            <stop offset="1" stop-color="#ec4899" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>Our Mission</span>
+            </div>
+            <h1 class="about-title">
+                Mental health support<br>
+                should feel <span class="gradient-text">safe</span>,<br>
+                not scary
+            </h1>
+            <p class="about-description">
+                We're building a judgment-free space where you can be yourself, share your struggles,
+                and find support—without the stigma, without the pressure, and always on your own terms.
+            </p>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="stats-section">
+            <div class="stat-card glass-card">
+                <div class="stat-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M17 21V19C17 17.9391 16.5786 16.9217 15.8284 16.1716C15.0783 15.4214 14.0609 15 13 15H5C3.93913 15 2.92172 15.4214 2.17157 16.1716C1.42143 16.9217 1 17.9391 1 19V21"
+                            stroke="url(#stat1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="9" cy="7" r="4" stroke="url(#stat1)" stroke-width="2" />
+                        <path
+                            d="M23 21V19C23 18.1183 22.6649 17.2778 22.0704 16.6476M16 3.12988C16.8604 3.53467 17.5 4.43551 17.5 5.5C17.5 6.56449 16.8604 7.46533 16 7.87012"
+                            stroke="url(#stat1)" stroke-width="2" stroke-linecap="round" />
+                        <defs>
+                            <linearGradient id="stat1" x1="1" y1="3" x2="23" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#a855f7" />
+                                <stop offset="1" stop-color="#ec4899" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Users supported</div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 15.3C19.3944 16.7118 18.3098 17.8992 16.9674 18.7293C15.6251 19.5594 14.0782 19.9994 12.5 20C11.1801 20.0035 9.87812 19.6951 8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 3.99656 12.8199 4 11.5C4.00061 9.92179 4.44061 8.37488 5.27072 7.03258C6.10083 5.69028 7.28825 4.6056 8.7 3.90003C9.87812 3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 3.11502 17.053 3.99479 18.5291 5.47089C20.0052 6.94699 20.885 8.91568 21 11V11.5Z"
+                            stroke="url(#stat2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="stat2" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ec4899" />
+                                <stop offset="1" stop-color="#f97316" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="stat-number">1M+</div>
+                <div class="stat-label">Conversations</div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                            stroke="url(#stat3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        <defs>
+                            <linearGradient id="stat3" x1="2" y1="2" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#f97316" />
+                                <stop offset="1" stop-color="#eab308" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="stat-number">4.9/5</div>
+                <div class="stat-label">User rating</div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="url(#stat4)" stroke-width="2" />
+                        <path d="M12 6V12L16 14" stroke="url(#stat4)" stroke-width="2" stroke-linecap="round" />
+                        <defs>
+                            <linearGradient id="stat4" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#10b981" />
+                                <stop offset="1" stop-color="#3b82f6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Always available</div>
+            </div>
+        </section>
+
+        <!-- Story Section -->
+        <section class="story-section">
+            <div class="story-content">
+                <h2 class="section-title">Why we exist</h2>
+                <div class="story-text">
+                    <p>
+                        In a world that never stops talking, sometimes the hardest thing is finding space to
+                        speak your truth. We created Clarity because we believe mental health support shouldn't
+                        require waiting weeks for an appointment, paying hundreds of dollars, or explaining yourself
+                        to people who don't understand.
+                    </p>
+                    <p>
+                        Our platform combines cutting-edge AI with human empathy to provide instant, anonymous support
+                        when you need it most. Whether it's 3 AM and you can't sleep, or you're in the middle of a panic
+                        attack, we're here—no judgment, no barriers, just support.
+                    </p>
+                    <p>
+                        We're not trying to replace therapy. We're creating a safe first step for people who need
+                        someone to talk to right now, and a complementary tool for those already on their mental
+                        health journey.
+                    </p>
+                </div>
+            </div>
+            <div class="story-visual glass-card">
+                <div class="floating-element" style="--delay: 0s;">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="12" cy="12" r="10" stroke="url(#float1)" stroke-width="2" />
+                        <path d="M8 14C8.5 15 10 16 12 16C14 16 15.5 15 16 14" stroke="url(#float1)" stroke-width="2"
+                            stroke-linecap="round" />
+                        <circle cx="9" cy="9" r="1.5" fill="url(#float1)" />
+                        <circle cx="15" cy="9" r="1.5" fill="url(#float1)" />
+                        <defs>
+                            <linearGradient id="float1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#a855f7" />
+                                <stop offset="1" stop-color="#ec4899" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="floating-element" style="--delay: 1s;">
+                    <svg width="50" height="50" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                            stroke="url(#float2)" stroke-width="2" />
+                        <defs>
+                            <linearGradient id="float2" x1="4.4" y1="4.61" x2="20.84" y2="21.23"
+                                gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#ec4899" />
+                                <stop offset="1" stop-color="#f97316" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="floating-element" style="--delay: 2s;">
+                    <svg width="55" height="55" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
+                            stroke="url(#float3)" stroke-width="2" />
+                        <defs>
+                            <linearGradient id="float3" x1="2" y1="2" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#f97316" />
+                                <stop offset="1" stop-color="#eab308" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Values Section -->
+        <section class="values-section">
+            <h2 class="section-title center">Our core values</h2>
+            <div class="values-grid">
+                <div class="value-card glass-card">
+                    <div class="value-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                                stroke="url(#val1)" stroke-width="2" />
+                            <path d="M12 6V12L16 14" stroke="url(#val1)" stroke-width="2" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="val1" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#a855f7" />
+                                    <stop offset="1" stop-color="#ec4899" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Always Available</h3>
+                    <p>Mental health crises don't follow business hours. We're here 24/7, every single day of the year.
+                    </p>
+                </div>
+
+                <div class="value-card glass-card">
+                    <div class="value-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z"
+                                stroke="url(#val2)" stroke-width="2" />
+                            <circle cx="12" cy="12" r="3" stroke="url(#val2)" stroke-width="2" />
+                            <path d="M12 9V15M9 12H15" stroke="url(#val2)" stroke-width="2" opacity="0.3" />
+                            <defs>
+                                <linearGradient id="val2" x1="1" y1="4" x2="23" y2="20" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#ec4899" />
+                                    <stop offset="1" stop-color="#f97316" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Complete Privacy</h3>
+                    <p>Your conversations are encrypted and anonymous. No names, no records, no data selling—ever.</p>
+                </div>
+
+                <div class="value-card glass-card">
+                    <div class="value-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                                stroke="url(#val3)" stroke-width="2" />
+                            <defs>
+                                <linearGradient id="val3" x1="4.4" y1="4.61" x2="20.84" y2="21.23"
+                                    gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#f97316" />
+                                    <stop offset="1" stop-color="#eab308" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Empathy First</h3>
+                    <p>Every interaction is designed with compassion. You'll never be judged for how you feel.</p>
+                </div>
+
+                <div class="value-card glass-card">
+                    <div class="value-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="8" r="5" stroke="url(#val4)" stroke-width="2" />
+                            <path d="M3 21V19C3 17.3431 4.34315 16 6 16H18C19.6569 16 21 17.3431 21 19V21"
+                                stroke="url(#val4)" stroke-width="2" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="val4" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#10b981" />
+                                    <stop offset="1" stop-color="#3b82f6" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h3>Build Community</h3>
+                    <p>You're not alone. Connect with others who understand what you're going through.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section glass-card">
+            <div class="cta-content">
+                <h2>Ready to find your clarity?</h2>
+                <p>Join thousands of people taking control of their mental wellness journey.</p>
+            </div>
+            <div class="cta-actions">
+                <button class="btn-primary" onclick="window.location.href='dashboard.html'">
+                    Get Started
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
+                <button class="btn-ghost" onclick="window.location.href='ghost-chat.html'">Try Ghost Chat</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="about.js"></script>
+</body>
+
+</html>
