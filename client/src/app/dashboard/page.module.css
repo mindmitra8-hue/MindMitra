@@ -1,0 +1,856 @@
+.main {
+    min-height: 100vh;
+    padding: 100px 2rem 3rem;
+}
+
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
+    animation: dashboardFadeIn 0.6s ease-out;
+}
+
+@keyframes dashboardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Loading */
+.loading {
+    min-height: calc(100vh - 150px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.loadingSpinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #a855f7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.loading p {
+    color: #94a3b8;
+}
+
+/* ─── Header ─── */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    gap: 1rem;
+}
+
+.headerLeft h1 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    margin-bottom: 0.25rem;
+}
+
+.headerSubtitle {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
+.headerRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.streakBadge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), rgba(236, 72, 153, 0.12));
+    border: 1px solid rgba(168, 85, 247, 0.2);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #c084fc;
+}
+
+.dateLabel {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+/* ─── Quick Stats Row ─── */
+.statsRow {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.statCard {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 1.25rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: statSlideUp 0.5s ease-out both;
+}
+
+.statCard:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.statCard:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.statCard:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.statCard:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+@keyframes statSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.statCard:hover {
+    border-color: var(--card-hover-border);
+    transform: translateY(-4px);
+    box-shadow: var(--card-hover-shadow);
+}
+
+.statIcon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.statValue {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f8fafc, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.statLabel {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+
+/* ─── Mood Card ─── */
+.moodCard {
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.moodCardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+
+.moodCardHeader h2 {
+    font-size: 1.15rem;
+}
+
+.moodSavedBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    color: #10b981;
+    font-size: 0.75rem;
+    font-weight: 500;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.moodSelector {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.moodBtn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    min-width: 90px;
+}
+
+.moodBtn:hover {
+    background: rgba(255, 255, 255, 0.03);
+    transform: translateY(-4px);
+}
+
+.moodBtn.selected {
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    transform: translateY(-6px) scale(1.05);
+}
+
+.moodEmojiContainer {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.moodEmojiDefault,
+.moodEmojiHover {
+    position: absolute;
+    font-size: 2rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.moodEmojiHover {
+    opacity: 0;
+    transform: scale(0.5) translateY(10px);
+}
+
+.moodBtn:hover .moodEmojiDefault,
+.moodBtn.selected .moodEmojiDefault {
+    opacity: 0;
+    transform: scale(0.5) translateY(-10px);
+}
+
+.moodBtn:hover .moodEmojiHover,
+.moodBtn.selected .moodEmojiHover {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+.moodBtn span:last-child {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* ─── Tab Navigation ─── */
+.tabNav {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 0.35rem;
+    width: fit-content;
+}
+
+.tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.25rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    color: #64748b;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.tab:hover {
+    color: #94a3b8;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.tabActive {
+    color: #f8fafc;
+    background: rgba(168, 85, 247, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+/* ─── Grid Layout ─── */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+.insightsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+}
+
+/* ─── Card Header ─── */
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.cardHeader h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.cardBadge {
+    padding: 3px 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* ─── Chart Card ─── */
+.chartCard {
+    padding: 1.5rem;
+}
+
+.chartEmpty {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #4b5563;
+    margin-top: 1rem;
+}
+
+/* ─── Express / Focus Cards section ─── */
+.focusSection {
+    padding: 1.5rem;
+    grid-column: 1 / -1;
+}
+
+
+/* ─── Distribution Card ─── */
+.distributionCard {
+    padding: 1.5rem;
+}
+
+.distList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.distRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.distEmotionLabel {
+    min-width: 80px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #e2e8f0;
+}
+
+.distBarContainer {
+    flex: 1;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.distBar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+}
+
+.distPercent {
+    min-width: 36px;
+    text-align: right;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 500;
+    font-family: 'Courier New', monospace;
+}
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+    text-align: center;
+}
+
+.emptyState p {
+    font-size: 0.85rem;
+    color: #4b5563;
+    line-height: 1.5;
+}
+
+/* ─── Suggested for Today ─── */
+.suggestedCard {
+    padding: 1.5rem;
+    grid-column: 1 / -1;
+}
+
+.suggestedRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.suggestedItem {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.85rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+}
+
+.suggestedItem:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(168, 85, 247, 0.2);
+    transform: translateX(4px);
+}
+
+.suggestedEmoji {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.suggestedText {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.suggestedText strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #e2e8f0;
+}
+
+.suggestedText span {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.suggestedArrow {
+    color: #475569;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+}
+
+.suggestedItem:hover .suggestedArrow {
+    transform: translateX(3px);
+    color: #a855f7;
+}
+
+/* ─── Quick Activities row ─── */
+.activitiesCard {
+    padding: 1.5rem;
+    grid-column: 1 / -1;
+}
+
+.activitiesRow {
+    display: flex;
+    gap: 0.625rem;
+    flex-wrap: wrap;
+}
+
+.activityPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 1.1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    text-decoration: none;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.activityPill:hover {
+    background: color-mix(in srgb, var(--act-color) 12%, transparent);
+    border-color: color-mix(in srgb, var(--act-color) 35%, transparent);
+    color: var(--act-color);
+    transform: translateY(-2px);
+}
+
+.activityEmoji {
+    font-size: 1rem;
+}
+
+/* ─── Timer Card ─── */
+.timerCard {
+    padding: 1.5rem;
+}
+
+.timerContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.timerDisplay {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin-bottom: 1rem;
+}
+
+.timerRing {
+    width: 100%;
+    height: 100%;
+}
+
+.timerText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+}
+
+.timerValue {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+}
+
+.timerLabel {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+.timerControls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.timerPresets {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.timerPresets button {
+    padding: 0.4rem 0.85rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    color: #94a3b8;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.timerPresets button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.presetActive {
+    background: linear-gradient(135deg, #a855f7, #ec4899) !important;
+    color: white !important;
+    border-color: transparent !important;
+}
+
+.timerPresets button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.timerBtn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.9rem;
+    padding: 0.7rem;
+}
+
+/* ─── Insights Card ─── */
+.insightsCard {
+    padding: 1.5rem;
+}
+
+.insightsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.insightItem {
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.insightItem:hover {
+    border-color: rgba(168, 85, 247, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.insightItem p {
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    line-height: 1.6;
+}
+
+/* ─── Tips Card ─── */
+.tipsCard {
+    padding: 1.5rem;
+}
+
+.tipsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.tipItem {
+    display: flex;
+    gap: 0.875rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.tipItem:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(236, 72, 153, 0.15);
+}
+
+.tipIcon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.tipItem strong {
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 0.2rem;
+}
+
+.tipItem p {
+    font-size: 0.8rem;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* ─── Support Banner ─── */
+.supportBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 1.75rem;
+    margin-top: 2rem;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.06), rgba(168, 85, 247, 0.06));
+    border: 1px solid rgba(239, 68, 68, 0.1);
+}
+
+.supportContent {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.supportIcon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 68, 68, 0.08);
+    border-radius: 12px;
+    color: #ef4444;
+    flex-shrink: 0;
+}
+
+.supportBanner h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+}
+
+.supportBanner p {
+    color: #64748b;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.supportBtn {
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 1100px) {
+    .statsRow {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .insightsGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding: 100px 1rem 2rem;
+    }
+
+    .header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .headerRight {
+        align-items: flex-start;
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+
+    .statsRow {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+    }
+
+    .moodSelector {
+        gap: 0.5rem;
+    }
+
+    .moodBtn {
+        padding: 0.75rem;
+        min-width: 70px;
+    }
+
+    .moodEmoji {
+        font-size: 1.75rem;
+    }
+
+    .supportBanner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .supportContent {
+        flex-direction: column;
+    }
+
+    .supportBtn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .tabNav {
+        width: 100%;
+    }
+
+    .tab {
+        flex: 1;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .statsRow {
+        grid-template-columns: 1fr;
+    }
+}

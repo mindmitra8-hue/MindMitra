@@ -1,0 +1,184 @@
+.main {
+    min-height: 100vh;
+    padding: 120px 2rem 3rem;
+    position: relative;
+}
+
+.orb1 {
+    position: fixed;
+    top: -20%;
+    right: -10%;
+}
+
+.orb2 {
+    position: fixed;
+    bottom: -10%;
+    left: -10%;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 10;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 3rem;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header h1 {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin-bottom: 1rem;
+}
+
+.header p {
+    color: #94a3b8;
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.optionsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2rem;
+}
+
+.optionCard {
+    padding: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    animation: slideUp 0.5s ease-out backwards;
+}
+
+.optionCard:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.optionCard:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.optionCard:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.cardIcon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+}
+
+.optionCard h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.optionCard>p {
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    flex: 1;
+}
+
+.features li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+}
+
+.features li::before {
+    content: '✓';
+    color: #10b981;
+    font-weight: bold;
+}
+
+.cardCta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #a855f7;
+    font-weight: 600;
+    margin-top: auto;
+    transition: gap 0.3s ease;
+}
+
+.optionCard:hover .cardCta {
+    gap: 1rem;
+}
+
+.privacyNote {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 16px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.privacyNote svg {
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+}
+
+.privacyNote strong {
+    display: block;
+    color: #10b981;
+    margin-bottom: 0.25rem;
+}
+
+.privacyNote p {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .main {
+        padding: 100px 1rem 2rem;
+    }
+
+    .optionsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .optionCard {
+        padding: 2rem;
+    }
+}

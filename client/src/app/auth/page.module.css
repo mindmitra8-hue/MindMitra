@@ -1,0 +1,342 @@
+/* ─── Root layout ────────────────────────────────────────────────────────── */
+.main {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-color);
+    overflow: hidden;
+}
+
+.leftPanel {
+    position: relative;
+    background: linear-gradient(155deg, #0e0a1a 0%, var(--bg-color) 55%, #110b20 100%);
+    border-right: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+    overflow: hidden;
+}
+
+.blobPurple {
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+    pointer-events: none;
+    animation: breathe 8s ease-in-out infinite;
+}
+
+.blobPink {
+    position: absolute;
+    bottom: 10%;
+    right: 5%;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+    animation: breathe 10s ease-in-out infinite reverse;
+}
+
+@keyframes breathe {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.15);
+        opacity: 0.7;
+    }
+}
+
+/* ── Illustration ── */
+.illustrationWrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.svg {
+    width: 78%;
+    max-width: 360px;
+    height: auto;
+    margin-top: -3rem;
+    /* shift slightly up so it doesn't overlap text */
+}
+
+/* Orb float animations */
+.floatA {
+    animation: floatA 6s ease-in-out infinite;
+}
+
+.floatB {
+    animation: floatB 8s ease-in-out infinite;
+}
+
+.floatC {
+    animation: floatC 7s ease-in-out infinite;
+}
+
+@keyframes floatA {
+
+    0%,
+    100% {
+        transform: translateY(0) translateX(0);
+    }
+
+    50% {
+        transform: translateY(-14px) translateX(5px);
+    }
+}
+
+@keyframes floatB {
+
+    0%,
+    100% {
+        transform: translateY(0) translateX(0);
+    }
+
+    40% {
+        transform: translateY(11px) translateX(-7px);
+    }
+
+    80% {
+        transform: translateY(-7px) translateX(4px);
+    }
+}
+
+@keyframes floatC {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    55% {
+        transform: translateY(-16px);
+    }
+}
+
+/* Minimal tagline */
+.leftTagline {
+    position: relative;
+    z-index: 2;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-bottom: 2rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RIGHT PANEL
+═══════════════════════════════════════════════════════════════════════════ */
+.rightPanel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 2.5rem;
+    overflow-y: auto;
+    background: var(--bg-color);
+}
+
+/* The glass-card from globals — we just size & animate it */
+.authCard {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem 2.5rem 2.75rem;
+    animation: slideUp 0.45s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Card header ── */
+.cardHeader {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.cardHeader h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    background: linear-gradient(180deg, var(--text-primary) 0%, rgba(248, 250, 252, 0.78) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.cardHeader p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+/* ── Tabs ── */
+.tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-md);
+    padding: 4px;
+    margin-bottom: 1.75rem;
+    gap: 4px;
+}
+
+.tab {
+    flex: 1;
+    padding: 0.65rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+}
+
+.tab:hover:not(.active) {
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.tab.active {
+    background: var(--accent-gradient);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+}
+
+/* ── Form ── */
+.form {
+    display: flex;
+    flex-direction: column;
+    /* form-group / form-label / form-input come from globals.css */
+}
+
+/* Submit button — extends btn-primary */
+.submitBtn {
+    width: 100%;
+    justify-content: center;
+    margin-top: 0.5rem;
+    min-height: 48px;
+    font-size: 0.95rem;
+}
+
+/* Spinner inside submit button */
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ── Divider ── */
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 1.5rem 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+}
+
+.divider span {
+    padding: 0 1rem;
+}
+
+/* ── Anonymous button — extends btn-secondary ── */
+.ghostBtn {
+    width: 100%;
+    justify-content: center;
+}
+
+/* ── Privacy note ── */
+.privacyNote {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-top: 1.5rem;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.privacyNote svg {
+    color: var(--accent-success);
+}
+
+.privacyNote strong {
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+
+    .leftPanel {
+        display: none;
+    }
+
+    .rightPanel {
+        min-height: 100vh;
+        padding: 5rem 1.5rem 2rem;
+        align-items: flex-start;
+    }
+
+    .authCard {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .authCard {
+        padding: 1.75rem 1.5rem;
+    }
+
+    .cardHeader h1 {
+        font-size: 1.5rem;
+    }
+}

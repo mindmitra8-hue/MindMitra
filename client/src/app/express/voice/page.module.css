@@ -1,0 +1,377 @@
+/* ─── Full-screen shell ───────────────────────────────────────────────────── */
+.main {
+    min-height: 100vh;
+    height: 100vh;
+    background: #07060b;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+    position: relative;
+    font-family: var(--font-body, 'Inter', sans-serif);
+    transition: background 0.6s ease;
+}
+
+/* ─── Ambient glow blob ──────────────────────────────────────────────────── */
+.bgGlow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    transition: all 1s ease;
+}
+
+.stateListening .bgGlow {
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.14) 0%, transparent 70%);
+    width: 850px;
+    height: 850px;
+}
+
+.stateSpeaking .bgGlow {
+    background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, transparent 70%);
+    width: 720px;
+    height: 720px;
+}
+
+/* ─── Status text ────────────────────────────────────────────────────────── */
+.status {
+    font-size: 0.875rem;
+    color: #475569;
+    margin-bottom: 3rem;
+    letter-spacing: 0.4px;
+    text-align: center;
+    min-height: 1.4em;
+    max-width: 340px;
+    line-height: 1.5;
+    padding: 0 1rem;
+    transition: color 0.5s;
+    z-index: 1;
+}
+
+.stateListening .status {
+    color: #a855f7;
+}
+
+.stateSpeaking .status {
+    color: #ec4899;
+}
+
+/* ─── Mic orb area ───────────────────────────────────────────────────────── */
+.micArea {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    z-index: 1;
+}
+
+/* ─── Ripple rings ───────────────────────────────────────────────────────── */
+.ripple {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    pointer-events: none;
+    transition: border-color 0.4s;
+}
+
+.rippleActive {
+    animation: rippleOut 2s infinite ease-out;
+    border-color: rgba(168, 85, 247, 0.22);
+}
+
+.rippleSpeaking {
+    animation: rippleOut 1.5s infinite ease-out;
+    border-color: rgba(236, 72, 153, 0.22);
+}
+
+@keyframes rippleOut {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(2.6);
+        opacity: 0;
+    }
+}
+
+/* ─── Mic button ─────────────────────────────────────────────────────────── */
+.micBtn {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: #6b7280;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.micBtn:hover {
+    border-color: rgba(168, 85, 247, 0.3);
+    background: rgba(168, 85, 247, 0.05);
+    color: #a855f7;
+    transform: scale(1.05);
+}
+
+.micBtn:active {
+    transform: scale(0.96);
+}
+
+.micListening {
+    border-color: rgba(168, 85, 247, 0.55) !important;
+    background: rgba(168, 85, 247, 0.1) !important;
+    color: #a855f7 !important;
+    box-shadow: 0 0 44px rgba(168, 85, 247, 0.18);
+}
+
+.micSpeaking {
+    border-color: rgba(236, 72, 153, 0.45) !important;
+    background: rgba(236, 72, 153, 0.08) !important;
+    color: #ec4899 !important;
+    box-shadow: 0 0 44px rgba(236, 72, 153, 0.12);
+    cursor: default;
+}
+
+.micIcon {
+    width: 36px;
+    height: 36px;
+    transition: all 0.3s;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ─── Wave visualizer ────────────────────────────────────────────────────── */
+.waveVisualizer {
+    display: none;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+}
+
+.waveVisible {
+    display: flex;
+}
+
+.wavebar {
+    width: 4px;
+    border-radius: 2px;
+    background: #ec4899;
+    animation: wave 0.8s ease-in-out infinite;
+}
+
+.wavebar:nth-child(1) {
+    height: 8px;
+}
+
+.wavebar:nth-child(2) {
+    height: 16px;
+}
+
+.wavebar:nth-child(3) {
+    height: 24px;
+}
+
+.wavebar:nth-child(4) {
+    height: 32px;
+}
+
+.wavebar:nth-child(5) {
+    height: 24px;
+}
+
+.wavebar:nth-child(6) {
+    height: 16px;
+}
+
+.wavebar:nth-child(7) {
+    height: 8px;
+}
+
+@keyframes wave {
+
+    0%,
+    100% {
+        transform: scaleY(0.4);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+/* ─── Stop button ────────────────────────────────────────────────────────── */
+.stopBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.3rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(236, 72, 153, 0.4);
+    background: rgba(236, 72, 153, 0.07);
+    color: #ec4899;
+    cursor: pointer;
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.25s ease;
+    z-index: 3;
+    animation: fadeUp 0.25s ease;
+}
+
+.stopBtn:hover {
+    background: rgba(236, 72, 153, 0.16);
+    border-color: rgba(236, 72, 153, 0.7);
+    transform: scale(1.04);
+}
+
+.stopBtn:active {
+    transform: scale(0.97);
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ─── Bottom branding ────────────────────────────────────────────────────── */
+.bottom {
+    position: fixed;
+    bottom: 2rem;
+    text-align: center;
+    z-index: 1;
+}
+
+.brandName {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.4rem;
+}
+
+.hint {
+    font-size: 0.72rem;
+    color: #334155;
+    transition: opacity 0.4s;
+}
+
+.hintHidden {
+    opacity: 0;
+}
+
+/* ─── Voice picker ───────────────────────────────────────────────────────── */
+.voicePick {
+    position: fixed;
+    top: 5rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+.voiceLabel {
+    font-size: 0.75rem;
+    color: #334155;
+}
+
+.voiceSelect {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    color: #6b7280;
+    padding: 0.35rem 0.55rem;
+    font-family: var(--font-body, 'Inter', sans-serif);
+    font-size: 0.7rem;
+    outline: none;
+    max-width: 180px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.voiceSelect:hover {
+    border-color: rgba(168, 85, 247, 0.3);
+}
+
+.voiceSelect option {
+    background: #0a0a1a;
+}
+
+/* ─── Unsupported ────────────────────────────────────────────────────────── */
+.unsupportedBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+    padding: 3rem 2rem;
+    max-width: 400px;
+}
+
+.unsupportedBox h2 {
+    font-size: 1.4rem;
+    color: #e2e8f0;
+}
+
+.unsupportedBox p {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+    .micBtn {
+        width: 100px;
+        height: 100px;
+    }
+
+    .ripple {
+        width: 110px;
+        height: 110px;
+    }
+
+    .voicePick {
+        top: 4.5rem;
+        right: 0.75rem;
+    }
+
+    .voiceSelect {
+        max-width: 130px;
+    }
+}
