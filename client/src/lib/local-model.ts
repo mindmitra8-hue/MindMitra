@@ -39,7 +39,7 @@ export class LocalModelClient {
 
     constructor() {
         this.serverUrl = process.env.LOCAL_MODEL_SERVER || 'http://localhost:11434';
-        this.modelName = process.env.LOCAL_MODEL_NAME || 'qwen2.5:0.5b';
+        this.modelName = process.env.LOCAL_MODEL_NAME || 'Qwen/Qwen3.5-0.8B';
         
         // Log initialization for debugging
         if (process.env.NODE_ENV === 'development') {

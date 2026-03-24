@@ -365,11 +365,12 @@ export default function DashboardPage() {
     const [user, setUser] = useState<User | null>(null);
     const [trends, setTrends] = useState<Trends | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [insightsLoading, setInsightsLoading] = useState(false);
     const [selectedMood, setSelectedMood] = useState<string | null>(null);
     const [moodSaved, setMoodSaved] = useState(false);
     const [moodError, setMoodError] = useState(false);
     const [timerSeconds, setTimerSeconds] = useState(300);
-    const [timerDuration, setTimerDuration] = useState(300); // Bug 2.2: track selected duration
+    const [timerDuration, setTimerDuration] = useState(300);
     const [timerActive, setTimerActive] = useState(false);
     const [activeTab, setActiveTab] = useState<'overview' | 'insights'>('overview');
     const [showOnboarding, setShowOnboarding] = useState(false);
@@ -378,27 +379,34 @@ export default function DashboardPage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const authRes = await fetch('/api/auth/me');
+                // Fire auth + trends in parallel — eliminates the sequential waterfall
+                const [authRes, trendsRes] = await Promise.all([
+                    fetch('/api/auth/me'),
+                    fetch('/api/trends'),
+                ]);
+
                 if (!authRes.ok) {
                     router.push('/auth');
                     return;
                 }
-                const authData = await authRes.json();
+
+                const [authData, trendsData] = await Promise.all([
+                    authRes.json(),
+                    trendsRes.ok ? trendsRes.json() : Promise.resolve(null),
+                ]);
+
                 setUser(authData.user);
 
-                // Show onboarding ONLY for brand-new signups
-                // The 'mindmitra_new_user' flag is set exclusively by the register flow
-                const isNewUser = localStorage.getItem('mindmitra_new_user');
-                if (isNewUser) {
-                    localStorage.removeItem('mindmitra_new_user'); // consume it — one-time only
-                    localStorage.setItem('mindmitra_onboarding_complete', 'false');
-                    setShowOnboarding(true);
+                if (trendsData) {
+                    setTrends(trendsData.trends);
                 }
 
-                const trendsRes = await fetch('/api/trends');
-                if (trendsRes.ok) {
-                    const trendsData = await trendsRes.json();
-                    setTrends(trendsData.trends);
+                // Show onboarding ONLY for brand-new signups
+                const isNewUser = localStorage.getItem('mindmitra_new_user');
+                if (isNewUser) {
+                    localStorage.removeItem('mindmitra_new_user');
+                    localStorage.setItem('mindmitra_onboarding_complete', 'false');
+                    setShowOnboarding(true);
                 }
             } catch {
                 router.push('/auth');
@@ -409,6 +417,28 @@ export default function DashboardPage() {
 
         fetchData();
     }, [router]);
+
+    // Lazy-load AI insights AFTER the dashboard is visible (non-blocking)
+    useEffect(() => {
+        if (isLoading || !user) return; // wait until page is shown
+        const fetchInsights = async () => {
+            setInsightsLoading(true);
+            try {
+                const res = await fetch('/api/trends', { method: 'POST' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.insights?.length) {
+                        setTrends(prev => prev ? { ...prev, insights: data.insights } : prev);
+                    }
+                }
+            } catch {
+                // silently fail — static insights already shown
+            } finally {
+                setInsightsLoading(false);
+            }
+        };
+        fetchInsights();
+    }, [isLoading, user]);
 
     const handleOnboardingComplete = () => {
         localStorage.setItem('mindmitra_onboarding_complete', 'true');
@@ -845,6 +875,12 @@ export default function DashboardPage() {
                                     </svg>
                                     Personal Insights
                                 </h3>
+                                {insightsLoading && (
+                                    <span style={{ fontSize: '0.72rem', color: 'rgba(168,85,247,0.7)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                                        <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#a855f7', display: 'inline-block', animation: 'pulse 1.2s ease-in-out infinite' }} />
+                                        AI generating…
+                                    </span>
+                                )}
                             </div>
                             <div className={styles.insightsList}>
                                 {(trends?.insights || [
