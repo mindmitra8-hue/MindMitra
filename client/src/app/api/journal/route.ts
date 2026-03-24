@@ -3,14 +3,6 @@ import connectDB from '@/lib/mongodb';
 import JournalEntry from '@/models/JournalEntry';
 import { getCurrentUser } from '@/lib/auth';
 import { analyzeJournalAsync } from '@/lib/journal-analysis';
-import Groq from 'groq-sdk';
-
-let groqClient: Groq | null = null;
-function getGroqClient(): Groq | null {
-    if (!process.env.GROQ_API_KEY) return null;
-    if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    return groqClient;
-}
 
 // ── GET /api/journal — list user's entries ────────────────────────────────────
 export async function GET(request: NextRequest) {
@@ -91,7 +83,7 @@ export async function POST(request: NextRequest) {
             String(entry._id),
             content.trim(),
             mood,
-            getGroqClient(),
+            null,
         );
 
         return NextResponse.json({

@@ -3,14 +3,6 @@ import connectDB from '@/lib/mongodb';
 import JournalEntry from '@/models/JournalEntry';
 import { getCurrentUser } from '@/lib/auth';
 import { analyzeJournalAsync } from '@/lib/journal-analysis';
-import Groq from 'groq-sdk';
-
-let groqClient: Groq | null = null;
-function getGroqClient(): Groq | null {
-    if (!process.env.GROQ_API_KEY) return null;
-    if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    return groqClient;
-}
 
 // ── GET /api/journal/[id] — fetch single full entry ───────────────────────────
 export async function GET(
@@ -85,7 +77,7 @@ export async function PATCH(
                 String(entry._id),
                 entry.content,
                 entry.mood,
-                getGroqClient(),
+                null,
             );
         }
 

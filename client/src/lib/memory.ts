@@ -200,9 +200,8 @@ export function updateMemoryAsync(
                         .join('\n');
 
                     // Extract BOTH summary and long-term facts in one single pass using JSON mode
-                    const resp = await groqClient.chat.completions.create({
-                        model: 'llama-3.1-8b-instant',
-                        messages: [
+                    const parsed = await groqClient.createJsonCompletion(
+                        [
                             {
                                 role: 'system',
                                 content: `Analyze this therapy conversation excerpt. Go deep to find long-term context that a therapist should remember. Extract:
@@ -210,63 +209,59 @@ export function updateMemoryAsync(
 2. "facts": array of string facts (max 15 words each). Focus heavily on ongoing worries, recurring themes, long-term conditions (e.g. "struggles with sleep due to exams", "worried about upcoming project").
 Return ONLY valid JSON with keys: "summary" and "facts".`,
                             },
-                            { role: 'user', content: excerpt },
+                            { role: 'user' as const, content: excerpt },
                         ],
-                        response_format: { type: 'json_object' },
-                        max_tokens: 250,
-                        temperature: 0.1,
-                    });
-
-                    const jsonStr = resp.choices[0]?.message?.content?.trim();
-                    if (jsonStr) {
-                        const parsed = JSON.parse(jsonStr);
-
-                        // 1. Process Summary
-                        if (parsed.summary) {
-                            memory.sessionSummaries.push({
-                                date: new Date(),
-                                summary: parsed.summary,
-                                dominantEmotion,
-                                keyTopics: newTriggers,
-                                messageCount: memory.pendingMessages,
-                            });
-                            // Keep only most recent MAX_SUMMARIES
-                            if (memory.sessionSummaries.length > MAX_SUMMARIES) {
-                                memory.sessionSummaries = memory.sessionSummaries.slice(-MAX_SUMMARIES);
-                            }
+                        {
+                            temperature: 0.1,
+                            num_predict: 250,
                         }
+                    );
 
-                        // 2. Process Facts
-                        if (Array.isArray(parsed.facts)) {
-                            parsed.facts.forEach((factText: string) => {
-                                const cleanFact = factText.trim();
-                                if (cleanFact.length > 5 && cleanFact.length < 150) {
-                                    const existing = memory.facts.find(
-                                        f => f.text.toLowerCase() === cleanFact.toLowerCase()
-                                    );
-                                    if (existing) {
-                                        existing.count += 1;
-                                        existing.lastSeen = new Date();
-                                    } else {
-                                        memory.facts.push({
-                                            text: cleanFact,
-                                            count: 1,
-                                            category: 'context',
-                                            lastSeen: new Date(),
-                                        });
-                                    }
-                                }
-                            });
-                            // Re-trim facts just in case
-                            if (memory.facts.length > MAX_FACTS) {
-                                memory.facts = memory.facts
-                                    .sort((a, b) => b.count - a.count || b.lastSeen.getTime() - a.lastSeen.getTime())
-                                    .slice(0, MAX_FACTS);
-                            }
+                    // 1. Process Summary
+                    if (parsed.summary && typeof parsed.summary === 'string') {
+                        memory.sessionSummaries.push({
+                            date: new Date(),
+                            summary: parsed.summary,
+                            dominantEmotion,
+                            keyTopics: newTriggers,
+                            messageCount: memory.pendingMessages,
+                        });
+                        // Keep only most recent MAX_SUMMARIES
+                        if (memory.sessionSummaries.length > MAX_SUMMARIES) {
+                            memory.sessionSummaries = memory.sessionSummaries.slice(-MAX_SUMMARIES);
                         }
-
-                        memory.pendingMessages = 0;   // reset countdown
                     }
+
+                    // 2. Process Facts
+                    if (Array.isArray(parsed.facts)) {
+                        parsed.facts.forEach((factText: unknown) => {
+                            const cleanFact = typeof factText === 'string' ? factText.trim() : '';
+                            if (cleanFact.length > 5 && cleanFact.length < 150) {
+                                const existing = memory.facts.find(
+                                    f => f.text.toLowerCase() === cleanFact.toLowerCase()
+                                );
+                                if (existing) {
+                                    existing.count += 1;
+                                    existing.lastSeen = new Date();
+                                } else {
+                                    memory.facts.push({
+                                        text: cleanFact,
+                                        count: 1,
+                                        category: 'context',
+                                        lastSeen: new Date(),
+                                    });
+                                }
+                            }
+                        });
+                        // Re-trim facts just in case
+                        if (memory.facts.length > MAX_FACTS) {
+                            memory.facts = memory.facts
+                                .sort((a, b) => b.count - a.count || b.lastSeen.getTime() - a.lastSeen.getTime())
+                                .slice(0, MAX_FACTS);
+                        }
+                    }
+
+                    memory.pendingMessages = 0;   // reset countdown
                 } catch {
                     // Summary generation or JSON parse failed silently — not critical
                 }

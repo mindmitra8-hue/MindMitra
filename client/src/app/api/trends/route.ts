@@ -4,9 +4,7 @@ import MentalHistory from '@/models/MentalHistory';
 import ChatHistory from '@/models/ChatHistory';
 import UserMemory from '@/models/UserMemory';
 import { getCurrentUser } from '@/lib/auth';
-import Groq from 'groq-sdk';
-
-const groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
+import { getLocalModelClient } from '@/lib/local-model';
 
 export async function GET(request: NextRequest) {
     try {
@@ -154,28 +152,26 @@ async function generateInsightsAsync(
             }
         }
 
-        const resp = await groqClient.chat.completions.create({
-            model: 'llama-3.1-8b-instant',
-            messages: [
+        const resp = await getLocalModelClient().createJsonCompletion(
+            [
                 {
-                    role: 'system',
+                    role: 'system' as const,
                     content: `You are Mind Mitra's AI Insight Generator. Analyze the provided user data and generate exactly 3 highly personalized, empathetic, and uniquely helpful insights. 
 Do NOT generate generic insights like "You have a 3 day streak" - the UI already shows stats.
 Instead, find patterns: "We noticed your mood often dips when you discuss exams, consider a 5-minute meditation tonight."
 Return ONLY valid JSON with a single key "insights" mapping to an array of 3 strings. Each string should start with a relevant emoji.`,
                 },
-                { role: 'user', content: promptData },
+                { role: 'user' as const, content: promptData },
             ],
-            response_format: { type: 'json_object' },
-            max_tokens: 300,
-            temperature: 0.4,
-        });
+            {
+                temperature: 0.4,
+                num_predict: 300,
+            }
+        );
 
-        const jsonStr = resp.choices[0]?.message?.content?.trim();
-        if (jsonStr) {
-            const parsed = JSON.parse(jsonStr);
-            if (Array.isArray(parsed.insights) && parsed.insights.length > 0) {
-                return parsed.insights;
+        if (resp && typeof resp === 'object') {
+            if (Array.isArray(resp.insights) && resp.insights.length > 0) {
+                return resp.insights as string[];
             }
         }
     } catch (error) {

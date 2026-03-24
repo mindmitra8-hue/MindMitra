@@ -23,12 +23,12 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import Groq from 'groq-sdk';
 import connectDB from '@/lib/mongodb';
 import ChatHistory from '@/models/ChatHistory';
 import MentalHistory from '@/models/MentalHistory';
 import { getCurrentUser } from '@/lib/auth';
 import { buildMemoryContext, updateMemoryAsync } from '@/lib/memory';
+import { getLocalModelClient } from '@/lib/local-model';
 import {
     analyzeText,
     generateResponse,
@@ -36,14 +36,6 @@ import {
     ConversationContext,
     createConversationContext,
 } from '@/lib/nlp';
-
-// ─── Groq client (lazy singleton) ────────────────────────────────────────────
-let groqClient: Groq | null = null;
-function getGroqClient(): Groq | null {
-    if (!process.env.GROQ_API_KEY) return null;
-    if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    return groqClient;
-}
 
 // ─── In-memory session context store ─────────────────────────────────────────
 const sessionContexts = new Map<string, ConversationContext>();
@@ -165,9 +157,9 @@ Guidelines:
 8. Plain text only — no markdown.${crisisBlock}`;
 }
 
-// ─── Groq response generator ──────────────────────────────────────────────────
+// ─── Local model response generator ──────────────────────────────────────────
 
-async function getGroqResponse(
+async function getLocalModelResponse(
     userMessage: string,
     emotion: string,
     sentiment: number,
@@ -176,36 +168,31 @@ async function getGroqResponse(
     conversationHistory: Array<{ role: 'user' | 'assistant'; content: string }>,
     hasMemory: boolean,   // Phase 2: reduces history turns when memory is present
 ): Promise<string | null> {
-    const client = getGroqClient();
-    if (!client) return null;
+    const client = getLocalModelClient();
 
     try {
-        const model = selectModel(userMessage, isCrisis, sentiment);  // Phase 3
-
         // Phase 2: with memory context we only need last 2 turns (memory covers older context)
         //          without memory we send 4 turns for anonymous users
         const historySlice = hasMemory ? 2 : 4;
 
-        const messages: Groq.Chat.ChatCompletionMessageParam[] = [
-            { role: 'system', content: buildSystemPrompt(emotion, sentiment, isCrisis, memoryContext) },
+        const messages = [
+            { role: 'system' as const, content: buildSystemPrompt(emotion, sentiment, isCrisis, memoryContext) },
             ...conversationHistory.slice(-historySlice).map(m => ({
-                role: m.role as 'user' | 'assistant',
+                role: (m.role === 'user' ? 'user' : 'assistant') as const,
                 content: m.content,
             })),
-            { role: 'user', content: userMessage },
+            { role: 'user' as const, content: userMessage },
         ];
 
-        const completion = await client.chat.completions.create({
-            model,
-            messages,
-            max_tokens: 280,   // Phase 1: reduced from 400 → 280
+        const completion = await client.createChatCompletion(messages, {
             temperature: 0.72,
             top_p: 0.9,
+            num_predict: 280,
         });
 
         return completion.choices[0]?.message?.content?.trim() || null;
     } catch (err) {
-        console.error('Groq API error:', err);
+        console.error('Local model error:', err);
         return null;
     }
 }
@@ -290,9 +277,9 @@ export async function POST(request: NextRequest) {
             memoryContext = await buildMemoryContext(user.userId);
         }
 
-        // ── Generate response: Groq → fallback NLP ───────────────────────────
+        // ── Generate response: Local Model → fallback NLP ───────────────────────
         let response: string;
-        const groqReply = await getGroqResponse(
+        const modelReply = await getLocalModelResponse(
             message,
             analysis.dominantEmotion,
             analysis.sentiment,
@@ -302,8 +289,8 @@ export async function POST(request: NextRequest) {
             !!user,   // hasMemory flag
         );
 
-        if (groqReply) {
-            response = groqReply;
+        if (modelReply) {
+            response = modelReply;
         } else {
             console.warn('Falling back to local NLP response');
             response = generateResponse(analysis);
@@ -321,7 +308,7 @@ export async function POST(request: NextRequest) {
                 message,
                 analysis.dominantEmotion,
                 updatedHistory,
-                getGroqClient() as unknown as any,   // narrow → any; groqClient is `any` in memory.ts
+                getLocalModelClient() as unknown as any,
             );
         }
 

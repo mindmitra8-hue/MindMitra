@@ -1,11 +1,11 @@
 
-
 import connectDB from './mongodb';
 import { analyzeText, createConversationContext } from './nlp';
+import { getLocalModelClient } from './local-model';
 import UserMemory from '@/models/UserMemory';
 import JournalEntry from '@/models/JournalEntry';
 
-type GroqClient = any;
+type LocalModelClient = any;
 
 interface JournalAnalysisResult {
     facts: string[];
@@ -35,7 +35,7 @@ export function analyzeJournalAsync(
     entryId: string,
     content: string,
     mood: string,
-    groqClient: GroqClient | null,
+    groqClient: LocalModelClient | null,
 ): void {
 
     (async () => {
@@ -49,35 +49,32 @@ export function analyzeJournalAsync(
             const dominantEmotion = nlp.dominantEmotion;
             const nlpKeywords = nlp.keywords ?? [];
 
-            // ── 2. Groq extraction (8B model, ~100 tokens) ────────────────────
+            // ── 2. Local model extraction (Qwen 3.5 0.8B, ~100 tokens) ───────
             let extracted: JournalAnalysisResult = { facts: [], triggers: [], coping: [], tags: [] };
 
-            if (groqClient) {
-                try {
-                    const resp = await groqClient.chat.completions.create({
-                        model: 'llama-3.1-8b-instant',
-                        messages: [
-                            { role: 'system', content: EXTRACTION_SYSTEM },
-                            { role: 'user', content: content.slice(0, 1500) }, // cap tokens
-                        ],
-                        max_tokens: 150,
-                        temperature: 0.15,
-                        response_format: { type: 'json_object' },
-                    });
+            // Use local model client if provided, otherwise use the global client
+            const modelClient = groqClient || getLocalModelClient();
 
-                    const raw = resp.choices[0]?.message?.content?.trim();
-                    if (raw) {
-                        try {
-                            const parsed = JSON.parse(raw);
-                            extracted = {
-                                facts: Array.isArray(parsed.facts) ? parsed.facts.slice(0, 3) : [],
-                                triggers: Array.isArray(parsed.triggers) ? parsed.triggers.slice(0, 3) : [],
-                                coping: Array.isArray(parsed.coping) ? parsed.coping.slice(0, 3) : [],
-                                tags: Array.isArray(parsed.tags) ? parsed.tags.slice(0, 4) : [],
-                            };
-                        } catch { /* JSON parse error — keep empty defaults */ }
-                    }
-                } catch { /* Groq error — continue with NLP-only results */ }
+            if (modelClient) {
+                try {
+                    const parsed = await modelClient.createJsonCompletion(
+                        [
+                            { role: 'system' as const, content: EXTRACTION_SYSTEM },
+                            { role: 'user' as const, content: content.slice(0, 1500) }, // cap tokens
+                        ],
+                        {
+                            temperature: 0.15,
+                            num_predict: 150,
+                        }
+                    );
+
+                    extracted = {
+                        facts: Array.isArray(parsed.facts) ? parsed.facts.slice(0, 3) : [],
+                        triggers: Array.isArray(parsed.triggers) ? parsed.triggers.slice(0, 3) : [],
+                        coping: Array.isArray(parsed.coping) ? parsed.coping.slice(0, 3) : [],
+                        tags: Array.isArray(parsed.tags) ? parsed.tags.slice(0, 4) : [],
+                    };
+                } catch { /* Local model error — continue with NLP-only results */ }
             }
 
             // Fallback tags from NLP keywords if Groq returned nothing

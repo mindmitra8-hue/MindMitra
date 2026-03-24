@@ -1,0 +1,148 @@
+.main {
+    min-height: 100vh;
+    padding: 100px 2rem 4rem;
+    background: #F9F7FD;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #4A4356;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 2.5rem;
+}
+
+.header h1 {
+    font-size: clamp(2rem, 3.5vw, 2.5rem);
+    font-family: 'Outfit', sans-serif;
+    color: #3B3842;
+    margin-bottom: 0.75rem;
+}
+
+.header p {
+    color: #8D85A3;
+    font-size: 1.05rem;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(124, 58, 237, 0.06);
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.chartContainer {
+    width: 100%;
+    margin-top: 2rem;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.areaChart {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.trendsLegend {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.legendLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #4A4356;
+}
+
+.legendDot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.tableSection h2 {
+    font-family: 'Outfit', sans-serif;
+    color: #3B3842;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+}
+
+.dataTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dataTable th, .dataTable td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid #EBE7F2;
+}
+
+.dataTable th {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #8D85A3;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.dataTable td {
+    font-size: 0.95rem;
+    color: #4A4356;
+}
+
+.dataTable tr:last-child td {
+    border-bottom: none;
+}
+
+.scoreBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.scoreHigh {
+    background: #D1FAE5;
+    color: #059669;
+}
+
+.scoreNeutral {
+    background: #FEF3C7;
+    color: #D97706;
+}
+
+.scoreLow {
+    background: #FEE2E2;
+    color: #DC2626;
+}
+
+.backLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #7C3AED;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    transition: transform 0.2s;
+}
+
+.backLink:hover {
+    transform: translateX(-4px);
+}
