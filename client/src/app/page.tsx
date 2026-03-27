@@ -85,7 +85,7 @@ function FloatingParticles() {
   );
 }
 
-/* ─── Scroll Reveal Hook (safe, no display:contents) ─── */
+/* ─── Scroll Reveal Hook ─── */
 function useScrollReveal(selector: string, visibleClass: string) {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>(selector));
@@ -121,7 +121,6 @@ export default function Home() {
   ];
   const typewritten = useTypewriter(typewriterPhrases, 55, 2000);
 
-  // Scroll reveal — adds .sr-visible to elements with .sr class
   useScrollReveal('.sr', styles.srVisible);
 
   useEffect(() => {
@@ -304,323 +303,200 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className={styles.features}>
-        <div className={styles.featuresGrid}>
-
-          <div className="sr">
-            <ThreeDCard className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z" /></svg>
-              </div>
-              <h3>Express via Chat</h3>
-              <p>Type your thoughts freely. Our AI understands context, emotion, and nuance without judgment.</p>
-            </ThreeDCard>
+      {/* ═══════════ HIGH FIDELITY TOOLS (Features) ═══════════ */}
+      <section className={styles.featuresSection}>
+        <div className={styles.featuresSectionInner}>
+          <div className={`${styles.featuresSectionHeader} sr`}>
+            <h2 className={styles.featuresSectionTitle}>High-Fidelity Tools</h2>
+            <p className={styles.featuresSectionSub}>We provide rich yet emotionally-guided experiences with intelligent tools tailored for your personal emotional wellness journey.</p>
+            <a href="#" className={styles.featuresViewAll}>VIEW ALL FEATURES →</a>
           </div>
 
-          <div className="sr" style={{ transitionDelay: '0.1s' }}>
-            <ThreeDCard className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" /><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" /></svg>
+          <div className={styles.featuresGrid2}>
+            {/* Voice Analysis — tall left card */}
+            <div className={`${styles.featureCardPrimary} sr`}>
+              <div className={styles.fcIcon}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+                </svg>
               </div>
               <h3>Voice Analysis</h3>
-              <p>Speak naturally. We analyze tone and emotion in real-time, then delete the audio forever.</p>
-            </ThreeDCard>
-          </div>
-
-          <div className="sr" style={{ transitionDelay: '0.2s' }}>
-            <ThreeDCard className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+              <p>Our neural networks analyze vocal frequencies and stress patterns in real-time to detect emotional states at a granular level that text alone can't.</p>
+              <div className={styles.fcMeta}>
+                <span className={styles.fcMetaBadge}>🎙 Real-time Analysis</span>
               </div>
-              <h3>Pattern Tracking</h3>
-              <p>Understand your emotional patterns over time. Discover triggers and celebrate progress.</p>
-            </ThreeDCard>
-          </div>
-
-          <div className="sr" style={{ transitionDelay: '0.3s' }}>
-            <ThreeDCard className={styles.featureCard}>
-              <div className={styles.featureIcon}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              <div className={styles.fcWaveRow}>
+                {[4,7,11,9,14,8,6,12,5,10,13,7,9,4,11].map((h, i) => (
+                  <div key={i} className={styles.fcWaveBar} style={{ height: `${h * 2}px`, animationDelay: `${i * 0.08}s` }} />
+                ))}
               </div>
-              <h3>Complete Privacy</h3>
-              <p>Your data is encrypted and never shared. Use Ghost mode for complete anonymity.</p>
-            </ThreeDCard>
-          </div>
+            </div>
 
+            {/* Right column stacked cards */}
+            <div className={styles.featuresRightCol}>
+              {/* Text Journal */}
+              <div className={`${styles.featureCardSecondary} sr`} style={{ transitionDelay: '0.1s' }}>
+                <div className={styles.fcSmallHeader}>
+                  <div className={styles.fcIconSm}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                  </div>
+                  <h3>Text Journal</h3>
+                </div>
+                <p>Thoughtfully template your journal that remembers key themes throughout the conversation flow.</p>
+                <div className={styles.fcBarChart}>
+                  {[60, 80, 45, 90, 65, 75, 55].map((h, i) => (
+                    <div key={i} className={styles.fcBarChartBar} style={{ height: `${h}%` }} />
+                  ))}
+                </div>
+              </div>
+
+              {/* Ghost Mode */}
+              <div className={`${styles.featureCardSecondary} sr`} style={{ transitionDelay: '0.2s' }}>
+                <div className={styles.fcSmallHeader}>
+                  <div className={styles.fcIconSm}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                  </div>
+                  <h3>Ghost Mode</h3>
+                </div>
+                <p>When privacy means everything, Ghost Mode lets you share without leaving a trace. Fully anonymous, zero authentication required.</p>
+                <div className={styles.fcToggleRow}>
+                  <span className={styles.fcToggleLabel}>Ghost Mode</span>
+                  <div className={styles.fcToggle}>
+                    <div className={styles.fcToggleKnob} />
+                  </div>
+                </div>
+              </div>
+
+              {/* Predictive Analysis */}
+              <div className={`${styles.featureCardSecondary} sr`} style={{ transitionDelay: '0.3s' }}>
+                <div className={styles.fcSmallHeader}>
+                  <div className={styles.fcIconSm}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                    </svg>
+                  </div>
+                  <h3>Predictive Analysis</h3>
+                </div>
+                <p>Anticipate emotional shifts before they peak — our algorithm reads micro-signals from habit tracking.</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </section >
+      </section>
 
-      {/* How It Works */}
-      < section className={styles.howItWorks} >
-        <div className={styles.sectionInner}>
-          <div className={`${styles.sectionLabel} sr`}>How It Works</div>
-          <h2 className={`${styles.sectionTitle} sr`}>
-            Three simple steps to<br />
-            <span className={styles.highlight}>better mental wellness</span>
+      {/* ═══════════ THE SANCTUARY EXPERIENCE (Testimonials) ═══════════ */}
+      <section className={styles.sanctuarySection}>
+        <div className={styles.sanctuarySectionInner}>
+          <div className={`${styles.sanctuaryHeader} sr`}>
+            <h2 className={styles.sanctuaryTitle}>The Sanctuary Experience</h2>
+            <p className={styles.sanctuarySub}>Hear from those who&apos;ve found real balance and wellness on our inner media.</p>
+          </div>
+
+          <div className={styles.testimonialRow}>
+            <div className={`${styles.testimonialCardNew} sr`}>
+              <div className={styles.tcStars}>★★★★★</div>
+              <p className={styles.tcQuote}>&ldquo;The emotional analysis research scores is the only credible service I&apos;ve encountered that delivers actionable emotional insights based on real time data inputs.&rdquo;</p>
+              <div className={styles.tcAuthor}>
+                <div className={styles.tcAvatar} style={{ background: 'linear-gradient(135deg, #4c1d95, #7c3aed)' }}>S</div>
+                <div>
+                  <strong>Shreya K.</strong>
+                  <span>Using Mind Mitra for 6 weeks</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Center featured card */}
+            <div className={`${styles.testimonialCardFeatured} sr`} style={{ transitionDelay: '0.1s' }}>
+              <div className={styles.tcStars}>★★★★★</div>
+              <p className={styles.tcQuoteFeatured}>&ldquo;Really, a mental well app that does not feel like a therapy tool.&rdquo;</p>
+              <div className={styles.tcAuthorFeatured}>
+                <div className={styles.tcAvatarFeatured} style={{ background: 'linear-gradient(135deg, #0e7490, #0891b2)' }}>R</div>
+                <div>
+                  <strong>Rohan M.</strong>
+                  <span>Ghost mode · 2 months</span>
+                </div>
+              </div>
+            </div>
+
+            <div className={`${styles.testimonialCardNew} sr`} style={{ transitionDelay: '0.2s' }}>
+              <div className={styles.tcStars}>★★★★★</div>
+              <p className={styles.tcQuote}>&ldquo;The wellness dashboard made me realize how deeply sleep patterns affect my emotional state — the actionable data insights are genuinely eye-opening and effective.&rdquo;</p>
+              <div className={styles.tcAuthor}>
+                <div className={styles.tcAvatar} style={{ background: 'linear-gradient(135deg, #7c2d12, #c2410c)' }}>V</div>
+                <div>
+                  <strong>Vibha T.</strong>
+                  <span>Using dashboard · 5 weeks</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ SANCTUARY ACCESS (Pricing) ═══════════ */}
+      <section className={styles.pricingSection}>
+        <div className={styles.pricingSectionInner}>
+          <div className={`${styles.pricingHeader} sr`}>
+            <h2 className={styles.pricingTitle}>Sanctuary Access</h2>
+            <p className={styles.pricingSub}>Choose the depth of your journey.</p>
+          </div>
+
+          <div className={styles.pricingGrid}>
+            {/* Free Plan */}
+            <div className={`${styles.pricingCard} sr`}>
+              <div className={styles.pricingPlanName}>In-it Mellow</div>
+              <div className={styles.pricingAmount}>
+                <span className={styles.pricingCurrency}>₹</span>
+                <span className={styles.pricingNumber}>24</span>
+                <span className={styles.pricingPeriod}>/month</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li><span className={styles.pfCheck}>✓</span> Basic Emotional Analysis</li>
+                <li><span className={styles.pfCheck}>✓</span> Unlimited Text Journaling</li>
+                <li><span className={styles.pfCheck}>✓</span> Community Access</li>
+              </ul>
+              <Link href="/auth" className={styles.pricingBtnSecondary}>Start Here</Link>
+            </div>
+
+            {/* Pro Plan */}
+            <div className={`${styles.pricingCardPro} sr`} style={{ transitionDelay: '0.1s' }}>
+              <div className={styles.pricingBestLabel}>⬡ Best Value</div>
+              <div className={styles.pricingPlanName}>Co-deep</div>
+              <div className={styles.pricingAmount}>
+                <span className={styles.pricingCurrency}>₹</span>
+                <span className={styles.pricingNumber}>89</span>
+                <span className={styles.pricingPeriod}>/month</span>
+              </div>
+              <ul className={styles.pricingFeatures}>
+                <li><span className={styles.pfCheck}>✓</span> Up to 5 Family Members</li>
+                <li><span className={styles.pfCheck}>✓</span> 8 Therapeutic Workflows</li>
+                <li><span className={styles.pfCheck}>✓</span> Daily Challenges &amp; Insights</li>
+                <li><span className={styles.pfCheck}>✓</span> Group Facilitator Access</li>
+              </ul>
+              <Link href="/auth" className={styles.pricingBtnPrimary}>Upgrade to Co-deep</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ FINAL CTA ═══════════ */}
+      <section className={styles.finalCta}>
+        <div className={`${styles.finalCtaInner} sr`}>
+          <h2 className={styles.finalCtaTitle}>
+            Ready to enter<br />the observatory?
           </h2>
-          <div className={styles.steps}>
-            <div className={`${styles.step} sr`} style={{ '--hl-delay': '0.5s' } as React.CSSProperties}>
-              <div className={styles.stepNumber}>01</div>
-              <div className={styles.stepContent}>
-                <h3>Express yourself</h3>
-                <p>Share your thoughts through text, voice, or video. Choose whatever feels natural to you.</p>
-              </div>
-            </div>
-            <div className={`${styles.stepConnector} sr`} style={{ transitionDelay: '0.1s', '--comet-delay': '1.8s' } as React.CSSProperties} />
-            <div className={`${styles.step} sr`} style={{ transitionDelay: '0.15s', '--hl-delay': '2.8s' } as React.CSSProperties}>
-              <div className={styles.stepNumber}>02</div>
-              <div className={styles.stepContent}>
-                <h3>Gain insights</h3>
-                <p>Our AI analyzes emotional patterns and provides compassionate, personalized feedback.</p>
-              </div>
-            </div>
-            <div className={`${styles.stepConnector} sr`} style={{ transitionDelay: '0.25s', '--comet-delay': '4.1s' } as React.CSSProperties} />
-            <div className={`${styles.step} sr`} style={{ transitionDelay: '0.3s', '--hl-delay': '5.1s' } as React.CSSProperties}>
-              <div className={styles.stepNumber}>03</div>
-              <div className={styles.stepContent}>
-                <h3>Track progress</h3>
-                <p>Monitor your journey over time. Celebrate wins and identify areas for growth.</p>
-              </div>
-            </div>
-          </div>
+          <p className={styles.finalCtaSub}>Your data is yours. Your voice is yours. The sanctuary awaits.</p>
+          <Link href="/auth" className={styles.finalCtaBtn}>Access Now</Link>
         </div>
-      </section >
-
-      {/* Privacy Trust Banner */}
-      < section className={styles.stats} >
-        <div className={styles.statsInner}>
-          {/* Left trust badge */}
-          <div className={`${styles.trustBadge} sr`}>
-            <div className={styles.trustBadgeIcon}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
-            <div className={styles.trustBadgeText}>
-              <span className={styles.trustBadgeTitle}>End-to-End Encrypted</span>
-              <span className={styles.trustBadgeDesc}>Your data is always protected</span>
-            </div>
-          </div>
-
-          <div className={styles.statDivider} />
-
-          {/* Centre hero stat */}
-          <div className={`${styles.stat} ${styles.statHero} sr`} style={{ transitionDelay: '0.15s' }}>
-            <span className={styles.statValueHero}>0</span>
-            <span className={styles.statLabelHero}>Data Breaches. Ever.</span>
-            <span className={styles.statFootnote}>Your trust is our foundation</span>
-          </div>
-
-          <div className={styles.statDivider} />
-
-          {/* Right trust badge */}
-          <div className={`${styles.trustBadge} sr`} style={{ transitionDelay: '0.3s' }}>
-            <div className={styles.trustBadgeIcon}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <polyline points="9 12 11 14 15 10" />
-              </svg>
-            </div>
-            <div className={styles.trustBadgeText}>
-              <span className={styles.trustBadgeTitle}>Zero Data Sold</span>
-              <span className={styles.trustBadgeDesc}>We never profit from your privacy</span>
-            </div>
-          </div>
-        </div>
-      </section >
-
-      {/* Privacy */}
-      < section className={styles.privacy} >
-        <div className={styles.privacyInner}>
-          <div className={`${styles.privacyContent} sr`}>
-            <div className={styles.sectionLabel}>Your Safety</div>
-            <h2 className={styles.sectionTitle}>
-              Privacy is not a feature.<br />
-              <span className={styles.highlight}>It&apos;s our foundation.</span>
-            </h2>
-            <ul className={styles.privacyList}>
-              {[
-                ['Zero data collection', "We don't track, profile, or sell your information"],
-                ['End-to-end encryption', 'Your conversations are encrypted before leaving your device'],
-                ['Ghost mode', 'Use the app with zero personal information required'],
-                ['Auto-delete options', 'Set your data to vanish after 24 hours, 7 days, or instantly'],
-              ].map(([title, desc]) => (
-                <li key={title}>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2"><polyline points="20 6 9 17 4 12" /></svg>
-                  <div><strong>{title}</strong><span>{desc}</span></div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className={`${styles.privacyVisual} sr`} style={{ transitionDelay: '0.2s' }}>
-            <div className={styles.shieldContainer}>
-              {/* Ambient glow backdrop */}
-              <div className={styles.shieldGlow} />
-              <div className={styles.shieldGlow2} />
-
-              {/* Concentric halo rings */}
-              <div className={styles.shieldRing1} />
-              <div className={styles.shieldRing2} />
-              <div className={styles.shieldRing3} />
-
-              {/* Orbiting lock particle */}
-              <div className={styles.shieldOrbit}>
-                <div className={styles.shieldOrbitDot}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                </div>
-              </div>
-
-              {/* Shield body */}
-              <div className={styles.shieldBody}>
-                <svg className={styles.shieldSvg} viewBox="0 0 100 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <linearGradient id="shBg" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="rgba(139,92,246,0.28)" />
-                      <stop offset="100%" stopColor="rgba(168,85,247,0.12)" />
-                    </linearGradient>
-                    <linearGradient id="shStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#8b5cf6" />
-                      <stop offset="50%" stopColor="#a855f7" />
-                      <stop offset="100%" stopColor="#c084fc" />
-                    </linearGradient>
-                    <filter id="shGlow">
-                      <feGaussianBlur stdDeviation="3" result="blur" />
-                      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-                    </filter>
-                  </defs>
-                  {/* Filled body */}
-                  <path
-                    d="M50 5 L90 20 L90 55 C90 80 70 100 50 110 C30 100 10 80 10 55 L10 20 Z"
-                    fill="url(#shBg)"
-                    stroke="url(#shStroke)"
-                    strokeWidth="2"
-                    filter="url(#shGlow)"
-                  />
-                  {/* Inner highlight edge */}
-                  <path
-                    d="M50 14 L82 27 L82 55 C82 76 64 94 50 102 C36 94 18 76 18 55 L18 27 Z"
-                    fill="none"
-                    stroke="rgba(192,132,252,0.18)"
-                    strokeWidth="1"
-                  />
-                  {/* Checkmark */}
-                  <polyline
-                    points="34,57 45,68 66,46"
-                    stroke="url(#shStroke)"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    filter="url(#shGlow)"
-                  />
-                </svg>
-
-                {/* Zero breaches chip */}
-                <div className={styles.shieldChip}>
-                  <span className={styles.shieldChipVal}>0</span>
-                  <span className={styles.shieldChipLabel}>Breaches</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section >
-
-      {/* Testimonials */}
-      < section className={styles.testimonials} >
-        <div className={styles.sectionInner}>
-          <div className={`${styles.sectionLabel} sr`}>Real Stories</div>
-          <h2 className={`${styles.sectionTitle} sr`}>
-            People finding their
-            <br />
-            <span className={styles.highlight}>calm and clarity</span>
-          </h2>
-          <div className={styles.testimonialGrid}>
-
-            {/* Card 1 */}
-            <div className={`${styles.testimonialCard} sr`}>
-              <div className={styles.testimonialStars}>★★★★★</div>
-              <p>&ldquo;Mind Mitra helped me identify my anxiety triggers over 3 weeks. I finally feel like I understand myself better.&rdquo;</p>
-              <div className={styles.testimonialFooter}>
-                <div className={styles.testimonialAuthor}>
-                  <div className={`${styles.authorAvatar} ${styles.avatarTeal}`}>🌊</div>
-                  <div>
-                    <strong>Anonymous User</strong>
-                    <span>Using Mind Mitra for 3 weeks</span>
-                  </div>
-                </div>
-                <div className={styles.testimonialMoodBadge}>
-                  <span className={styles.moodUp}>↑ 40%</span>
-                  <span>mood score</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className={`${styles.testimonialCard} sr`} style={{ transitionDelay: '0.1s' }}>
-              <div className={styles.testimonialStars}>★★★★★</div>
-              <p>&ldquo;The Ghost Chat feature was perfect when I wasn&apos;t ready to share my name. It felt safe and judgment-free.&rdquo;</p>
-              <div className={styles.testimonialFooter}>
-                <div className={styles.testimonialAuthor}>
-                  <div className={`${styles.authorAvatar} ${styles.avatarRose}`}>🌸</div>
-                  <div>
-                    <strong>Anonymous User</strong>
-                    <span>Ghost mode · 2 months</span>
-                  </div>
-                </div>
-                <div className={styles.testimonialMoodBadge}>
-                  <span className={styles.moodUp}>↑ 28%</span>
-                  <span>mood score</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className={`${styles.testimonialCard} sr`} style={{ transitionDelay: '0.2s' }}>
-              <div className={styles.testimonialStars}>★★★★★</div>
-              <p>&ldquo;Seeing my mood heatmap made me realize how much sleep affects my mental state. The insights are genuinely eye-opening.&rdquo;</p>
-              <div className={styles.testimonialFooter}>
-                <div className={styles.testimonialAuthor}>
-                  <div className={`${styles.authorAvatar} ${styles.avatarAmber}`}>🌻</div>
-                  <div>
-                    <strong>Anonymous User</strong>
-                    <span>Using dashboard · 5 weeks</span>
-                  </div>
-                </div>
-                <div className={styles.testimonialMoodBadge}>
-                  <span className={styles.moodUp}>↑ 55%</span>
-                  <span>mood score</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section >
-
-      {/* Final CTA */}
-      < section className={styles.finalCta} >
-        <div className={`${styles.ctaContainer} sr`}>
-          <h2>Ready to start your journey to clarity?</h2>
-          <p>No credit card required. No commitment. Just a safe space for your mind.</p>
-          <div className={styles.ctaButtons}>
-            <Link href="/auth" className={styles.ctaPrimary}>
-              Get Started Free
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </Link>
-            <Link href="/ghost-chat" className={styles.ctaSecondary}>Try Ghost Chat</Link>
-          </div>
-        </div>
-      </section >
+      </section>
 
       {/* Footer */}
-      < footer className={styles.footer} >
-        {/* Top gradient border */}
-        < div className={styles.footerTopBorder} />
+      <footer className={styles.footer}>
+        <div className={styles.footerTopBorder} />
         <div className={styles.footerInner}>
 
           {/* Brand Column */}
@@ -632,7 +508,6 @@ export default function Home() {
               <span>Mind Mitra</span>
             </Link>
             <p>A safe space for your mental wellness journey. Built with care in India 💜</p>
-            {/* Social Icons */}
             <div className={styles.footerSocials}>
               <a href="#" aria-label="Instagram" className={styles.socialIcon}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="5" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
@@ -642,9 +517,6 @@ export default function Home() {
               </a>
               <a href="#" aria-label="GitHub" className={styles.socialIcon}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.42 2.87 8.17 6.84 9.5.5.09.66-.22.66-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0112 6.8c.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.16.58.67.48A10.01 10.01 0 0022 12c0-5.52-4.48-10-10-10z" /></svg>
-              </a>
-              <a href="#" aria-label="Discord" className={styles.socialIcon}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" /><circle cx="15" cy="12" r="1" fill="currentColor" stroke="none" /><path d="M8.5 17s1 1 3.5 1 3.5-1 3.5-1M20.32 4.37A19.8 19.8 0 0015.9 3c-.18.33-.4.77-.54 1.12a18.3 18.3 0 00-6.72 0A12.1 12.1 0 008.1 3a19.7 19.7 0 00-4.43 1.37C1.24 8.36.62 12.24 1.28 16.06a20.1 20.1 0 006.07 3.06c.49-.66.93-1.36 1.3-2.1a12.9 12.9 0 01-2.05-.98c.17-.12.34-.25.5-.38a14.3 14.3 0 0012.2 0c.16.13.33.26.5.38-.65.38-1.34.7-2.06.98.37.74.81 1.44 1.3 2.1a20 20 0 006.08-3.06c.77-4.38-.67-8.22-3.8-11.69z" /></svg>
               </a>
             </div>
           </div>
@@ -693,7 +565,7 @@ export default function Home() {
           </p>
           <p className={styles.copyright}>© 2026 Mind Mitra. Built with 💜 for mental wellness in India.</p>
         </div>
-      </footer >
-    </main >
+      </footer>
+    </main>
   );
 }

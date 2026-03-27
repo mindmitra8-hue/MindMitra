@@ -1,316 +1,547 @@
-/* ─── Root layout ────────────────────────────────────────────────────────── */
+/* ─── Root \u2014 Split Layout ───────────────────────────────────────────────────── */
 .main {
     min-height: 100vh;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    background: var(--bg-color);
+    background: #08080c;
     overflow: hidden;
 }
 
+/* ═══════════════════════════════════════════
+   LEFT PANEL
+═══════════════════════════════════════════ */
 .leftPanel {
     position: relative;
-    background: linear-gradient(155deg, #0e0a1a 0%, var(--bg-color) 55%, #110b20 100%);
-    border-right: 1px solid var(--card-border);
+    background: linear-gradient(160deg, #09060f 0%, #0c0a18 50%, #080610 100%);
+    border-right: 1px solid rgba(139, 92, 246, 0.12);
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
     padding: 2.5rem;
     overflow: hidden;
 }
 
-.blobPurple {
+/* ── Ambient Orbs ── */
+.orb1 {
     position: absolute;
-    top: 5%;
-    left: 5%;
-    width: 350px;
-    height: 350px;
+    top: -10%;
+    left: -15%;
+    width: 480px;
+    height: 480px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.18) 0%, transparent 65%);
     pointer-events: none;
-    animation: breathe 8s ease-in-out infinite;
+    animation: orbPulse 10s ease-in-out infinite;
 }
 
-.blobPink {
+.orb2 {
     position: absolute;
-    bottom: 10%;
+    bottom: 5%;
+    right: -10%;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, transparent 65%);
+    pointer-events: none;
+    animation: orbPulse 14s ease-in-out infinite reverse;
+}
+
+.orb3 {
+    position: absolute;
+    top: 50%;
     right: 5%;
-    width: 260px;
-    height: 260px;
+    width: 200px;
+    height: 200px;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(236, 72, 153, 0.1) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(192, 132, 252, 0.08) 0%, transparent 65%);
     pointer-events: none;
-    animation: breathe 10s ease-in-out infinite reverse;
+    animation: orbPulse 8s ease-in-out infinite;
+    animation-delay: -3s;
 }
 
-@keyframes breathe {
-
-    0%,
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
-
-    50% {
-        transform: scale(1.15);
-        opacity: 0.7;
-    }
+@keyframes orbPulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50%       { transform: scale(1.15); opacity: 1; }
 }
 
-/* ── Illustration ── */
-.illustrationWrap {
+/* ── Grid ── */
+.leftGrid {
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background-image:
+        linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 80%);
     pointer-events: none;
 }
 
-.svg {
-    width: 78%;
-    max-width: 360px;
-    height: auto;
-    margin-top: -3rem;
-    /* shift slightly up so it doesn't overlap text */
-}
-
-/* Orb float animations */
-.floatA {
-    animation: floatA 6s ease-in-out infinite;
-}
-
-.floatB {
-    animation: floatB 8s ease-in-out infinite;
-}
-
-.floatC {
-    animation: floatC 7s ease-in-out infinite;
-}
-
-@keyframes floatA {
-
-    0%,
-    100% {
-        transform: translateY(0) translateX(0);
-    }
-
-    50% {
-        transform: translateY(-14px) translateX(5px);
-    }
-}
-
-@keyframes floatB {
-
-    0%,
-    100% {
-        transform: translateY(0) translateX(0);
-    }
-
-    40% {
-        transform: translateY(11px) translateX(-7px);
-    }
-
-    80% {
-        transform: translateY(-7px) translateX(4px);
-    }
-}
-
-@keyframes floatC {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    55% {
-        transform: translateY(-16px);
-    }
-}
-
-/* Minimal tagline */
-.leftTagline {
+/* ── Logo ── */
+.leftLogo {
     position: relative;
     z-index: 2;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   RIGHT PANEL
-═══════════════════════════════════════════════════════════════════════════ */
-.rightPanel {
+.leftLogo span {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+}
+
+/* ── Centre content ── */
+.leftCenter {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2.5rem;
+}
+
+/* ── Concentric glow rings ── */
+.glowRings {
+    position: relative;
+    width: 200px;
+    height: 200px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2rem 2.5rem;
-    overflow-y: auto;
-    background: var(--bg-color);
 }
 
-/* The glass-card from globals — we just size & animate it */
-.authCard {
-    width: 100%;
-    max-width: 420px;
-    padding: 2.5rem 2.5rem 2.75rem;
-    animation: slideUp 0.45s ease-out;
+.ring1,
+.ring2,
+.ring3 {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 92, 246, 0.22);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    animation: ringBreath 5s ease-in-out infinite;
 }
 
-@keyframes slideUp {
-    from {
-        opacity: 0;
-        transform: translateY(18px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.ring1 {
+    width: 110px;
+    height: 110px;
+    border-color: rgba(139, 92, 246, 0.35);
+    animation-delay: 0s;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
 }
 
-/* ── Card header ── */
-.cardHeader {
+.ring2 {
+    width: 155px;
+    height: 155px;
+    border-color: rgba(139, 92, 246, 0.18);
+    animation-delay: 0.6s;
+}
+
+.ring3 {
+    width: 200px;
+    height: 200px;
+    border-color: rgba(139, 92, 246, 0.1);
+    animation-delay: 1.2s;
+    border-style: dashed;
+}
+
+@keyframes ringBreath {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.04); }
+}
+
+.ringCenter {
+    position: relative;
+    z-index: 2;
+    width: 72px;
+    height: 72px;
+    background: rgba(139, 92, 246, 0.12);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 32px rgba(139, 92, 246, 0.25), 0 0 64px rgba(139, 92, 246, 0.1);
+    animation: ringCenter 8s ease-in-out infinite;
+}
+
+@keyframes ringCenter {
+    0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 0 24px rgba(139,92,246,0.25); }
+    50%       { transform: translateY(-6px) scale(1.04); box-shadow: 0 0 44px rgba(139,92,246,0.45); }
+}
+
+/* ── Left herotext ── */
+.leftHero {
     text-align: center;
-    margin-bottom: 2rem;
 }
 
-.cardHeader h1 {
-    font-size: 1.75rem;
+.leftHero h2 {
+    font-family: var(--font-heading);
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
     font-weight: 700;
-    margin-bottom: 0.4rem;
-    background: linear-gradient(180deg, var(--text-primary) 0%, rgba(248, 250, 252, 0.78) 100%);
+    color: #fff;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+}
+
+.leftHero h2 span {
+    background: linear-gradient(135deg, #8b5cf6 0%, #c084fc 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
-.cardHeader p {
-    color: var(--text-muted);
-    font-size: 0.875rem;
+.leftHero p {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.4);
+    max-width: 300px;
+    margin: 0 auto;
 }
 
-/* ── Tabs ── */
-.tabs {
+/* ── Feature pills ── */
+.leftPills {
     display: flex;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--card-border);
-    border-radius: var(--radius-md);
-    padding: 4px;
-    margin-bottom: 1.75rem;
-    gap: 4px;
+    flex-direction: column;
+    gap: 0.625rem;
+    width: 100%;
+    max-width: 280px;
 }
 
-.tab {
+.pill {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.65rem 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 10px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-weight: 500;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pill:hover {
+    border-color: rgba(139, 92, 246, 0.2);
+    background: rgba(139, 92, 246, 0.05);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ── Left tagline ── */
+.leftTagline {
+    position: relative;
+    z-index: 2;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+
+/* ═══════════════════════════════════════════
+   RIGHT PANEL
+═══════════════════════════════════════════ */
+.rightPanel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 3rem;
+    overflow-y: auto;
+    background: #09090f;
+}
+
+/* ── Auth Card ── */
+.authCard {
+    width: 100%;
+    max-width: 420px;
+    animation: cardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Card Heading ── */
+.cardHeading {
+    margin-bottom: 2rem;
+}
+
+.cardHeading h1 {
+    font-family: var(--font-heading);
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+    line-height: 1.2;
+}
+
+.cardHeading p {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.38);
+    line-height: 1.5;
+}
+
+/* ── Tab Switch ── */
+.tabSwitch {
+    display: flex;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 2rem;
+}
+
+.tabBtn {
     flex: 1;
-    padding: 0.65rem;
+    padding: 0.6rem;
     background: transparent;
     border: none;
-    border-radius: var(--radius-sm);
-    color: var(--text-muted);
+    border-radius: 9px;
+    color: rgba(255, 255, 255, 0.35);
     font-family: var(--font-body);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    transition: all var(--transition-smooth);
+    transition: all 0.2s ease;
 }
 
-.tab:hover:not(.active) {
-    color: var(--text-secondary);
-    background: rgba(255, 255, 255, 0.03);
+.tabBtn:hover:not(.tabActive) {
+    color: rgba(255, 255, 255, 0.6);
 }
 
-.tab.active {
-    background: var(--accent-gradient);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+.tabActive {
+    background: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
+    box-shadow: 0 2px 10px rgba(139, 92, 246, 0.15);
 }
 
 /* ── Form ── */
 .form {
     display: flex;
     flex-direction: column;
-    /* form-group / form-label / form-input come from globals.css */
 }
 
-/* Submit button — extends btn-primary */
+.fieldGroup {
+    margin-bottom: 1.15rem;
+}
+
+.fieldLabel {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.45);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.fieldLabelRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.forgotLink {
+    font-size: 0.75rem;
+    color: #a78bfa;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    font-weight: 500;
+}
+
+.forgotLink:hover {
+    color: #c4b5fd;
+}
+
+.fieldWrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.fieldIcon {
+    position: absolute;
+    left: 1rem;
+    color: rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.fieldInput {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 0.875rem 1rem 0.875rem 2.75rem;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    -webkit-appearance: none;
+}
+
+.fieldInput:focus {
+    outline: none;
+    border-color: rgba(139, 92, 246, 0.5);
+    background: rgba(139, 92, 246, 0.06);
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.fieldInput::placeholder {
+    color: rgba(255, 255, 255, 0.18);
+}
+
+.eyeBtn {
+    position: absolute;
+    right: 1rem;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    transition: color 0.2s ease;
+    z-index: 1;
+}
+
+.eyeBtn:hover { color: rgba(255, 255, 255, 0.5); }
+
+/* ── Error Box ── */
+.errorBox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 10px;
+    color: #f87171;
+    font-size: 0.82rem;
+    margin-bottom: 1.15rem;
+    line-height: 1.4;
+}
+
+/* ── Submit Button ── */
 .submitBtn {
     width: 100%;
-    justify-content: center;
-    margin-top: 0.5rem;
-    min-height: 48px;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: var(--font-body);
     font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.3);
+    letter-spacing: -0.01em;
+    margin-top: 0.25rem;
 }
 
-/* Spinner inside submit button */
+.submitBtn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #9d6ff7 0%, #b86ff7 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 28px rgba(139, 92, 246, 0.45);
+}
+
+.submitBtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ── Spinner ── */
 .spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    width: 20px;
+    height: 20px;
+    border: 2.5px solid rgba(255, 255, 255, 0.25);
     border-top-color: #fff;
     border-radius: 50%;
     animation: spin 0.65s linear infinite;
     display: inline-block;
 }
 
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* ── Divider ── */
-.divider {
+/* ── OR Divider ── */
+.orDivider {
     display: flex;
     align-items: center;
     margin: 1.5rem 0;
-    color: var(--text-muted);
-    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.18);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
 }
 
-.divider::before,
-.divider::after {
+.orDivider::before,
+.orDivider::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--card-border);
+    background: rgba(255, 255, 255, 0.06);
 }
 
-.divider span {
-    padding: 0 1rem;
-}
+.orDivider span { padding: 0 1rem; }
 
-/* ── Anonymous button — extends btn-secondary ── */
+/* ── Ghost Btn ── */
 .ghostBtn {
     width: 100%;
+    padding: 0.85rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
     justify-content: center;
+    gap: 0.6rem;
+    transition: all 0.25s ease;
+}
+
+.ghostBtn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 /* ── Privacy note ── */
 .privacyNote {
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    margin-top: 1.5rem;
-    line-height: 1.55;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.3rem;
-}
-
-.privacyNote svg {
-    color: var(--accent-success);
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.22);
+    font-size: 0.72rem;
+    margin-top: 1.5rem;
+    line-height: 1.5;
 }
 
 .privacyNote strong {
-    color: var(--text-secondary);
-    margin-top: 0.25rem;
+    color: rgba(255, 255, 255, 0.38);
 }
 
-/* ─── Responsive ─────────────────────────────────────────────────────────── */
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
 @media (max-width: 900px) {
     .main {
         grid-template-columns: 1fr;
@@ -332,11 +563,11 @@
 }
 
 @media (max-width: 480px) {
-    .authCard {
-        padding: 1.75rem 1.5rem;
+    .cardHeading h1 {
+        font-size: 1.5rem;
     }
 
-    .cardHeader h1 {
-        font-size: 1.5rem;
+    .rightPanel {
+        padding: 4rem 1.25rem 2rem;
     }
 }
