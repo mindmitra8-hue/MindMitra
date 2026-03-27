@@ -36,12 +36,15 @@ interface LocalModelMessage {
 export class LocalModelClient {
     private serverUrl: string;
     private modelName: string;
+    // Health check cache — avoids 50ms round-trip on every request
+    private _healthyUntil = 0;
+    private _healthCheckPromise: Promise<boolean> | null = null;
+    private static HEALTH_CACHE_MS = 60_000; // 60 seconds
 
     constructor() {
         this.serverUrl = process.env.LOCAL_MODEL_SERVER || 'http://localhost:11434';
         this.modelName = process.env.LOCAL_MODEL_NAME || 'Qwen/Qwen3.5-0.8B';
         
-        // Log initialization for debugging
         if (process.env.NODE_ENV === 'development') {
             console.log('[LocalModelClient] Initialized with:', {
                 server: this.serverUrl,
@@ -54,15 +57,32 @@ export class LocalModelClient {
      * Check if model server is available
      */
     async healthCheck(): Promise<boolean> {
-        try {
-            const response = await fetch(`${this.serverUrl}/api/tags`, {
-                timeout: 5000,
-            });
-            return response.ok;
-        } catch (error) {
-            console.error('[LocalModelClient] Health check failed:', error);
-            return false;
-        }
+        // Return cached result if still valid
+        if (Date.now() < this._healthyUntil) return true;
+        // Deduplicate concurrent checks
+        if (this._healthCheckPromise) return this._healthCheckPromise;
+
+        this._healthCheckPromise = (async () => {
+            try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5000);
+                const response = await fetch(`${this.serverUrl}/api/tags`, {
+                    signal: controller.signal,
+                });
+                clearTimeout(timeout);
+                if (response.ok) {
+                    this._healthyUntil = Date.now() + LocalModelClient.HEALTH_CACHE_MS;
+                }
+                return response.ok;
+            } catch {
+                console.error('[LocalModelClient] Health check failed — server not reachable');
+                return false;
+            } finally {
+                this._healthCheckPromise = null;
+            }
+        })();
+
+        return this._healthCheckPromise;
     }
 
     /**
@@ -87,11 +107,11 @@ export class LocalModelClient {
                 messages: messages,
                 stream: false,
                 options: {
-                    temperature: options?.temperature ?? 0.7,
-                    top_p: options?.top_p ?? 0.9,
-                    top_k: options?.top_k ?? 40,
-                    repeat_penalty: options?.repeat_penalty ?? 1.1,
-                    num_predict: options?.num_predict ?? 256,
+                    temperature: options?.temperature ?? 0.72,
+                    top_p: options?.top_p ?? 0.92,
+                    top_k: options?.top_k ?? 50,
+                    repeat_penalty: options?.repeat_penalty ?? 1.0,
+                    num_predict: options?.num_predict ?? 320,
                 },
             };
 
@@ -101,7 +121,7 @@ export class LocalModelClient {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(payload),
-                timeout: 120000, // 2 minute timeout for longer responses
+                signal: (() => { const c = new AbortController(); setTimeout(() => c.abort(), 150000); return c.signal; })(), // 2.5 min timeout
             });
 
             if (!response.ok) {

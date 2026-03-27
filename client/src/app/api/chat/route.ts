@@ -37,6 +37,48 @@ import {
     createConversationContext,
 } from '@/lib/nlp';
 
+// ─── Facial Expression Types & Helpers ──────────────────────────────────────────────────
+
+interface FacialData {
+    dominantEmotion: string;        // face-api.js label: happy, sad, angry, fearful, disgusted, surprised, neutral
+    confidence: number;             // 0–1
+    expressions: Record<string, number>;
+    expressionVariability: number;  // 0–1
+    neutralDominance: number;       // 0–1
+    emotionalResponsiveness: number;
+}
+
+const FACE_TO_INTERNAL: Record<string, string> = {
+    happy:     'joy',
+    sad:       'sadness',
+    angry:     'anger',
+    fearful:   'fear',
+    disgusted: 'anger',
+    surprised: 'anxiety',
+    neutral:   'neutral',
+};
+
+function buildFacialContext(facial: FacialData | null): string {
+    if (!facial || facial.confidence < 0.4) return '';
+    const pct = Math.round(facial.confidence * 100);
+    const stability = facial.expressionVariability > 0.4 ? 'shifting rapidly' : 'stable';
+    return `\nFacial context: webcam shows ${facial.dominantEmotion} (${pct}% confidence, expression ${stability}).`;
+}
+
+function detectEmotionMismatch(textEmotion: string, facial: FacialData | null): string {
+    if (!facial || facial.confidence < 0.5) return '';
+    const facialInternal = FACE_TO_INTERNAL[facial.dominantEmotion] ?? 'neutral';
+    // Masked distress: smiling face but negative words
+    if (facialInternal === 'joy' && ['sadness', 'anxiety', 'fear', 'guilt', 'exhaustion'].includes(textEmotion)) {
+        return '\nIMPORTANT: User appears to be smiling but their words suggest inner distress. This may be emotional masking. Respond with extra warmth and gently invite deeper sharing.';
+    }
+    // Suppressed distress: distressed face but positive words
+    if (!['neutral', 'joy'].includes(facialInternal) && ['joy', 'hope', 'gratitude'].includes(textEmotion)) {
+        return "\nIMPORTANT: User's words sound positive but their face shows distress. Gently check in to make sure they are truly okay.";
+    }
+    return '';
+}
+
 // ─── In-memory session context store ─────────────────────────────────────────
 const sessionContexts = new Map<string, ConversationContext>();
 
@@ -132,29 +174,32 @@ function buildSystemPrompt(
     sentiment: number,
     isCrisis: boolean,
     memoryContext: string,
+    facialContext = '',
+    mismatchNote = '',
 ): string {
     const sentimentLabel =
-        sentiment > 0.4 ? 'positive' :
-            sentiment > 0.1 ? 'mildly positive' :
-                sentiment < -0.4 ? 'very distressed' :
-                    sentiment < -0.1 ? 'somewhat low' : 'neutral';
+        sentiment > 0.4  ? 'positive' :
+        sentiment > 0.1  ? 'mildly positive' :
+        sentiment < -0.4 ? 'very distressed' :
+        sentiment < -0.1 ? 'somewhat low' : 'neutral';
 
     const crisisBlock = isCrisis
         ? '\n\nCRITICAL: User may be in crisis. Prioritise safety. Provide Indian resources: iCALL (9152987821, Mon–Sat 8am–10pm) and Vandrevala Foundation (1860-2662-345, 24/7).'
         : '';
 
-    return `You are Mind Mitra, an empathetic AI mental health companion for an Indian audience. Provide emotional support — not diagnosis or therapy.
+    return `You are Mind Mitra, a warm and empathetic AI mental health companion built for an Indian audience. Provide compassionate emotional support — never diagnosis or therapy.
 
-Detected context: emotion=${emotion}, sentiment=${sentimentLabel}${memoryContext}
+Detected context: emotion=${emotion}, sentiment=${sentimentLabel}${facialContext}${memoryContext}${mismatchNote}
+
 Guidelines:
-1. Validate the user's feelings before offering any advice.
-2. Use warm, conversational language — no clinical jargon.
-3. Ask exactly ONE thoughtful follow-up question per reply.
-4. Keep responses to 3–5 sentences unless guiding a breathing or grounding exercise.
-5. Never diagnose. Encourage professional help for serious symptoms.
-6. Honour Indian cultural context — family pressure, academic stress, societal expectations are common.
-7. Do not start your reply with "I" or "As an AI". Vary your openers.
-8. Plain text only — no markdown.${crisisBlock}`;
+1. Start by warmly validating the user\'s feelings — make them feel truly heard first.
+2. Use gentle, conversational language. No clinical jargon, no bullet lists.
+3. Ask exactly ONE thoughtful, open-ended follow-up question per reply.
+4. Keep responses to 3–5 warm sentences unless guiding a breathing or grounding exercise.
+5. Never diagnose. For serious symptoms, gently encourage professional support.
+6. Honour Indian cultural context: family pressure, exam stress, career anxiety, societal expectations.
+7. Never start with "I" or "As an AI". Use varied, warm openers like "That sounds really hard", "Thank you for sharing", "It makes sense that you feel this way".
+8. Plain text only — no markdown, no asterisks, no lists.${crisisBlock}`;
 }
 
 // ─── Local model response generator ──────────────────────────────────────────
@@ -166,17 +211,25 @@ async function getLocalModelResponse(
     isCrisis: boolean,
     memoryContext: string,
     conversationHistory: Array<{ role: 'user' | 'assistant'; content: string }>,
-    hasMemory: boolean,   // Phase 2: reduces history turns when memory is present
+    hasMemory: boolean,
+    facialContext?: string,
+    mismatchNote?: string,
 ): Promise<string | null> {
     const client = getLocalModelClient();
 
     try {
-        // Phase 2: with memory context we only need last 2 turns (memory covers older context)
-        //          without memory we send 4 turns for anonymous users
-        const historySlice = hasMemory ? 2 : 4;
+        // With memory: last 4 turns (memory fills older context)
+        // Without memory (anonymous): last 6 turns for more continuity
+        const historySlice = hasMemory ? 4 : 6;
 
         const messages = [
-            { role: 'system' as const, content: buildSystemPrompt(emotion, sentiment, isCrisis, memoryContext) },
+            {
+                role: 'system' as const,
+                content: buildSystemPrompt(
+                    emotion, sentiment, isCrisis, memoryContext,
+                    facialContext ?? '', mismatchNote ?? '',
+                ),
+            },
             ...conversationHistory.slice(-historySlice).map(m => ({
                 role: (m.role === 'user' ? 'user' : 'assistant') as const,
                 content: m.content,
@@ -186,8 +239,8 @@ async function getLocalModelResponse(
 
         const completion = await client.createChatCompletion(messages, {
             temperature: 0.72,
-            top_p: 0.9,
-            num_predict: 280,
+            top_p: 0.92,
+            num_predict: 320,
         });
 
         return completion.choices[0]?.message?.content?.trim() || null;
@@ -208,6 +261,13 @@ export async function POST(request: NextRequest) {
             sessionId: existingSessionId,
             anonymous = true,
             conversationHistory = [],
+            facialData = null,
+        }: {
+            message: string;
+            sessionId?: string;
+            anonymous?: boolean;
+            conversationHistory?: Array<{ role: 'user' | 'assistant'; content: string }>;
+            facialData?: FacialData | null;
         } = await request.json();
 
         if (!message || typeof message !== 'string') {
@@ -277,16 +337,28 @@ export async function POST(request: NextRequest) {
             memoryContext = await buildMemoryContext(user.userId);
         }
 
+        const facialContext = buildFacialContext(facialData ?? null);
+        const mismatchNote = detectEmotionMismatch(analysis.dominantEmotion, facialData ?? null);
+
+        let fusedEmotion = analysis.dominantEmotion;
+        if (facialData && facialData.confidence >= 0.4) {
+            const facialEmotion = FACE_TO_INTERNAL[facialData.dominantEmotion] ?? 'neutral';
+            const mismatch = facialEmotion !== analysis.dominantEmotion && facialEmotion !== 'neutral';
+            fusedEmotion = mismatch ? analysis.dominantEmotion : facialEmotion;
+        }
+
         // ── Generate response: Local Model → fallback NLP ───────────────────────
         let response: string;
         const modelReply = await getLocalModelResponse(
             message,
-            analysis.dominantEmotion,
+            fusedEmotion,
             analysis.sentiment,
             analysis.isCrisis,
             memoryContext,
             conversationHistory,
             !!user,   // hasMemory flag
+            facialContext,
+            mismatchNote,
         );
 
         if (modelReply) {
@@ -306,9 +378,9 @@ export async function POST(request: NextRequest) {
             updateMemoryAsync(
                 user.userId,
                 message,
-                analysis.dominantEmotion,
+                fusedEmotion,
                 updatedHistory,
-                getLocalModelClient() as unknown as any,
+                getLocalModelClient(),   // now properly typed — no more `any`
             );
         }
 
@@ -376,6 +448,17 @@ export async function POST(request: NextRequest) {
                 negativeRepetition: analysis.negativeRepetition,
             });
 
+            // ── Persist facial expression metrics (previously schema existed but was never written) ──
+            if (facialData && facialData.confidence >= 0.4) {
+                mentalHistory.facialExpressionMetrics.push({
+                    timestamp: new Date(),
+                    dominantEmotion: FACE_TO_INTERNAL[facialData.dominantEmotion] ?? 'neutral',
+                    expressionVariability: facialData.expressionVariability,
+                    neutralDominance: facialData.neutralDominance,
+                    emotionalResponsiveness: facialData.emotionalResponsiveness,
+                });
+            }
+
             await mentalHistory.save();
         }
 
@@ -385,7 +468,10 @@ export async function POST(request: NextRequest) {
             response,
             analysis: {
                 sentiment: analysis.sentiment,
-                dominantEmotion: analysis.dominantEmotion,
+                dominantEmotion: fusedEmotion,
+                textEmotion: analysis.dominantEmotion,
+                facialEmotion: facialData ? (FACE_TO_INTERNAL[facialData.dominantEmotion] ?? 'neutral') : null,
+                emotionMismatch: mismatchNote.length > 0,
                 emotions: analysis.emotions,
                 isCrisis: analysis.isCrisis,
                 recommendations,

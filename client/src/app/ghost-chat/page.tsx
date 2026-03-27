@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import styles from './page.module.css';
+import { loadFaceModels, startFaceAnalysis, FaceExpressionResult } from '@/lib/face-analysis';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -10,12 +11,15 @@ interface Message {
     analysis?: {
         sentiment: number;
         dominantEmotion: string;
+        textEmotion?: string;
+        facialEmotion?: string | null;
+        emotionMismatch?: boolean;
         isCrisis: boolean;
         recommendations: string[];
     };
 }
 
-// SVG icon components for the sidebar
+// ── SVG Icons ──────────────────────────────────────────────────────────────────
 const IconWave = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M2 10c1.5-2 3.5-2 5 0s3.5 2 5 0 3.5-2 5 0" />
@@ -67,6 +71,19 @@ const IconPhone = () => (
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
     </svg>
 );
+const IconCamera = () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+        <circle cx="12" cy="13" r="4" />
+    </svg>
+);
+const IconCameraOff = () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23" />
+        <path d="M21 21H3a2 2 0 01-2-2V8a2 2 0 012-2h3m3-3h6l2 3h4a2 2 0 012 2v9.34" />
+        <circle cx="12" cy="13" r="4" />
+    </svg>
+);
 
 const quickStarters = [
     { text: "I'm feeling anxious...", Icon: IconWave },
@@ -76,15 +93,21 @@ const quickStarters = [
 ];
 
 const emotionAura: Record<string, string> = {
-    anxiety: 'rgba(99,102,241,0.07)',
-    sadness: 'rgba(59,130,246,0.07)',
-    anger: 'rgba(239,68,68,0.06)',
-    fear: 'rgba(124,58,237,0.07)',
-    joy: 'rgba(16,185,129,0.07)',
-    hope: 'rgba(20,184,166,0.07)',
-    love: 'rgba(236,72,153,0.07)',
-    exhaustion: 'rgba(100,116,139,0.07)',
-    neutral: 'rgba(139,92,246,0.06)',
+    anxiety:   'rgba(99,102,241,0.07)',
+    sadness:   'rgba(59,130,246,0.07)',
+    anger:     'rgba(239,68,68,0.06)',
+    fear:      'rgba(124,58,237,0.07)',
+    joy:       'rgba(16,185,129,0.07)',
+    hope:      'rgba(20,184,166,0.07)',
+    love:      'rgba(236,72,153,0.07)',
+    exhaustion:'rgba(100,116,139,0.07)',
+    neutral:   'rgba(139,92,246,0.06)',
+};
+
+// face-api.js emotion → emoji
+const faceEmoji: Record<string, string> = {
+    happy: '😄', sad: '😢', angry: '😠', fearful: '😨',
+    disgusted: '😒', surprised: '😲', neutral: '😐',
 };
 
 export default function GhostChatPage() {
@@ -99,8 +122,19 @@ export default function GhostChatPage() {
     const [isLoading, setIsLoading] = useState(false);
     const [sessionId] = useState(() => 'ghost_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9));
     const [currentEmotion, setCurrentEmotion] = useState('neutral');
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    // ── Facial expression state ─────────────────────────────────────────────
+    const [cameraEnabled, setCameraEnabled] = useState(false);
+    const [facialResult, setFacialResult] = useState<FaceExpressionResult | null>(null);
+    const [cameraError, setCameraError] = useState<string | null>(null);
+    const [modelsLoaded, setModelsLoaded] = useState(false);
+    const [cameraLoading, setCameraLoading] = useState(false);
+
+    const messagesEndRef   = useRef<HTMLDivElement>(null);
+    const textareaRef      = useRef<HTMLTextAreaElement>(null);
+    const videoRef         = useRef<HTMLVideoElement>(null);
+    const streamRef        = useRef<MediaStream | null>(null);
+    const stopAnalysisRef  = useRef<(() => void) | null>(null);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -113,6 +147,62 @@ export default function GhostChatPage() {
         }
     }, [input]);
 
+    // ── Camera lifecycle ────────────────────────────────────────────────────
+    const stopCamera = useCallback(() => {
+        if (stopAnalysisRef.current) { stopAnalysisRef.current(); stopAnalysisRef.current = null; }
+        if (streamRef.current) {
+            streamRef.current.getTracks().forEach(t => t.stop());
+            streamRef.current = null;
+        }
+        if (videoRef.current) videoRef.current.srcObject = null;
+        setFacialResult(null);
+    }, []);
+
+    useEffect(() => {
+        if (!cameraEnabled) { stopCamera(); return; }
+
+        (async () => {
+            setCameraLoading(true);
+            setCameraError(null);
+            try {
+                // Load models once
+                if (!modelsLoaded) {
+                    const ok = await loadFaceModels();
+                    if (!ok) { setCameraError('Could not load face models'); setCameraEnabled(false); return; }
+                    setModelsLoaded(true);
+                }
+
+                // Start webcam
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: 'user' } });
+                streamRef.current = stream;
+                if (videoRef.current) {
+                    videoRef.current.srcObject = stream;
+                    await videoRef.current.play();
+                }
+
+                // Start analysis polling
+                const stopFn = await startFaceAnalysis(videoRef.current!, (result) => {
+                    setFacialResult(result);
+                });
+                stopAnalysisRef.current = stopFn;
+            } catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : String(err);
+                if (msg.includes('Permission') || msg.includes('NotAllowed')) {
+                    setCameraError('Camera permission denied. Please allow camera access.');
+                } else {
+                    setCameraError('Could not start camera: ' + msg);
+                }
+                setCameraEnabled(false);
+            } finally {
+                setCameraLoading(false);
+            }
+        })();
+
+        return stopCamera;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [cameraEnabled]);
+
+    // ── Message sending ─────────────────────────────────────────────────────
     const handleSend = async (messageText?: string) => {
         const text = messageText || input.trim();
         if (!text || isLoading) return;
@@ -124,14 +214,28 @@ export default function GhostChatPage() {
 
         const conversationHistory = updatedMessages
             .filter(m => !(m.role === 'assistant' && updatedMessages.indexOf(m) === 0))
-            .slice(-10)
+            .slice(-12)
             .map(m => ({ role: m.role, content: m.content }));
 
         try {
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: text, sessionId, anonymous: true, conversationHistory }),
+                body: JSON.stringify({
+                    message: text,
+                    sessionId,
+                    anonymous: true,
+                    conversationHistory,
+                    // Send facial data if camera is active and we have a result
+                    facialData: cameraEnabled && facialResult ? {
+                        dominantEmotion:       facialResult.dominantEmotion,
+                        confidence:            facialResult.confidence,
+                        expressions:           facialResult.expressions,
+                        expressionVariability: facialResult.expressionVariability,
+                        neutralDominance:      facialResult.neutralDominance,
+                        emotionalResponsiveness: facialResult.emotionalResponsiveness,
+                    } : null,
+                }),
             });
             const data = await res.json();
 
@@ -168,8 +272,8 @@ export default function GhostChatPage() {
     const handleQuickAction = (action: string) => {
         const map: Record<string, string> = {
             Breathe: "I'd like to try a breathing exercise",
-            Ground: "I need help grounding myself",
-            Help: "I need crisis resources",
+            Ground:  "I need help grounding myself",
+            Help:    "I need crisis resources",
         };
         handleSend(map[action]);
     };
@@ -189,6 +293,8 @@ export default function GhostChatPage() {
         new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(date);
 
     const auraColor = emotionAura[currentEmotion] || emotionAura.neutral;
+    const facialEmoji = facialResult ? (faceEmoji[facialResult.dominantEmotion] ?? '😐') : null;
+    const facialPct   = facialResult ? Math.round(facialResult.confidence * 100) : 0;
 
     return (
         <main className={styles.main}>
@@ -196,6 +302,14 @@ export default function GhostChatPage() {
             <div className={styles.orb1} />
             <div className={styles.orb2} />
             <div className={styles.orb3} style={{ background: auraColor.replace('0.07', '0.18').replace('0.06', '0.15') }} />
+
+            {/* Hidden video element for face detection */}
+            <video
+                ref={videoRef}
+                style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none' }}
+                muted
+                playsInline
+            />
 
             <div className={styles.chatContainer}>
                 {/* ── Sidebar ── */}
@@ -235,6 +349,57 @@ export default function GhostChatPage() {
                         New Conversation
                     </button>
 
+                    {/* ── Emotion Camera Toggle ──────────────────────────────── */}
+                    <div className={styles.cameraSection}>
+                        <p className={styles.startersLabel}>Emotion Camera</p>
+                        <button
+                            className={`${styles.cameraToggleBtn} ${cameraEnabled ? styles.cameraActive : ''}`}
+                            onClick={() => setCameraEnabled(v => !v)}
+                            disabled={cameraLoading}
+                            id="emotion-camera-toggle"
+                            aria-label={cameraEnabled ? 'Disable emotion camera' : 'Enable emotion camera'}
+                        >
+                            {cameraLoading ? (
+                                <span className={styles.cameraLoadingDot} />
+                            ) : cameraEnabled ? (
+                                <><IconCamera /> Camera On</>
+                            ) : (
+                                <><IconCameraOff /> Enable Camera</>
+                            )}
+                        </button>
+
+                        {cameraError && (
+                            <p className={styles.cameraError}>{cameraError}</p>
+                        )}
+
+                        {/* Live facial expression readout */}
+                        {cameraEnabled && facialResult && !cameraError && (
+                            <div className={styles.facialReadout}>
+                                <div className={styles.facialEmoji}>{facialEmoji}</div>
+                                <div className={styles.facialInfo}>
+                                    <span className={styles.facialLabel}>
+                                        {facialResult.dominantEmotion.charAt(0).toUpperCase() + facialResult.dominantEmotion.slice(1)}
+                                    </span>
+                                    <div className={styles.facialBar}>
+                                        <div
+                                            className={styles.facialBarFill}
+                                            style={{ width: `${facialPct}%` }}
+                                        />
+                                    </div>
+                                    <span className={styles.facialPct}>{facialPct}%</span>
+                                </div>
+                            </div>
+                        )}
+
+                        {cameraEnabled && !facialResult && !cameraError && !cameraLoading && (
+                            <p className={styles.cameraHint}>👤 Position your face in front of the camera…</p>
+                        )}
+
+                        <p className={styles.cameraDisclaimer}>
+                            🔒 Analysis runs entirely on-device. No video is transmitted.
+                        </p>
+                    </div>
+
                     {/* Quick starters */}
                     <div className={styles.starters}>
                         <p className={styles.startersLabel}>Start with something…</p>
@@ -246,7 +411,7 @@ export default function GhostChatPage() {
                         ))}
                     </div>
 
-                    {/* Emotional moment chips */}
+                    {/* Quick actions */}
                     <div className={styles.moodRow}>
                         <p className={styles.startersLabel}>Quick actions</p>
                         <div className={styles.moodChips}>
@@ -287,10 +452,20 @@ export default function GhostChatPage() {
                             </div>
                         </div>
                         <div className={styles.headerRight}>
+                            {/* Text emotion tag */}
                             <div className={styles.emotionTag} style={{ background: auraColor }}>
                                 <span className={styles.emotionDot} style={{ background: currentEmotion === 'joy' || currentEmotion === 'hope' ? '#10b981' : '#a855f7' }} />
                                 {currentEmotion.charAt(0).toUpperCase() + currentEmotion.slice(1)} detected
                             </div>
+
+                            {/* Facial emotion pill (when camera active) */}
+                            {cameraEnabled && facialResult && (
+                                <div className={styles.facialPill} title={`Face: ${facialResult.dominantEmotion} (${facialPct}%)`}>
+                                    <span>{facialEmoji}</span>
+                                    <span>{facialResult.dominantEmotion} · {facialPct}%</span>
+                                    {/* Mismatch alert dot */}
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -319,8 +494,19 @@ export default function GhostChatPage() {
                                             <p key={i}>{line || <br />}</p>
                                         ))}
                                     </div>
+                                    {/* Emotion mismatch badge */}
+                                    {msg.role === 'assistant' && msg.analysis?.emotionMismatch && (
+                                        <div className={styles.mismatchBadge} title="Emotion mismatch detected between face and words">
+                                            ⚡ Emotion mismatch detected
+                                        </div>
+                                    )}
                                     <span className={`${styles.msgTime} ${msg.role === 'user' ? styles.msgTimeRight : ''}`}>
                                         {formatTime(msg.timestamp)}
+                                        {msg.role === 'assistant' && msg.analysis && (
+                                            <span className={styles.sourceTag}>
+                                                {msg.analysis.facialEmotion ? ` · 📷 ${msg.analysis.facialEmotion}` : ''}
+                                            </span>
+                                        )}
                                     </span>
                                 </div>
                             </div>
@@ -343,9 +529,7 @@ export default function GhostChatPage() {
                                 </div>
                                 <div className={styles.msgWrap}>
                                     <div className={`${styles.bubble} ${styles.thinkingBubble}`}>
-                                        <span />
-                                        <span />
-                                        <span />
+                                        <span /><span /><span />
                                         <p className={styles.thinkingText}>Thinking with care…</p>
                                     </div>
                                 </div>
@@ -383,6 +567,9 @@ export default function GhostChatPage() {
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             </svg>
                             Encrypted · Anonymous · Never stored · Press Enter to send
+                            {cameraEnabled && facialResult && (
+                                <span style={{ marginLeft: 8, color: 'var(--accent)' }}>· {facialEmoji} Face analysis active</span>
+                            )}
                         </div>
                     </div>
                 </div>

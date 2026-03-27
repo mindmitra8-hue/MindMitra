@@ -11,21 +11,14 @@ CORS(app)
 MODEL_NAME = "Qwen/Qwen3.5-0.8B"
 PORT = 11434
 
-# ── CPU Speed Optimizations ──────────────────────────────────────────────────
-# Use all 8 Ryzen cores
-NUM_THREADS = os.cpu_count() or 8
-torch.set_num_threads(NUM_THREADS)
-torch.set_num_interop_threads(2)
-
-# Faster matmul on Ryzen (uses AMX/AVX2)
-torch.set_float32_matmul_precision("high")
-
-print(f"Loading {MODEL_NAME} on CPU with {NUM_THREADS} threads...")
+# ── GPU Optimizations ────────────────────────────────────────────────────────
+print(f"Loading {MODEL_NAME} on GPU ...")
 
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, trust_remote_code=True)
 model = AutoModelForCausalLM.from_pretrained(
     MODEL_NAME,
-    torch_dtype=torch.float32,   # float32 is required on CPU
+    device_map="auto",           
+    torch_dtype=torch.bfloat16,  # bfloat16 for RTX
     trust_remote_code=True,
     low_cpu_mem_usage=True,      # Reduce peak RAM during loading
 )
@@ -35,6 +28,7 @@ model.eval()  # Lock into inference mode
 print("Warming up model...")
 with torch.inference_mode():
     warmup_input = tokenizer("Hello", return_tensors="pt")
+    warmup_input = {k: v.to(model.device) for k, v in warmup_input.items()}
     model.generate(**warmup_input, max_new_tokens=5, do_sample=False)
 print("Warmup done. Server ready!")
 
@@ -69,10 +63,10 @@ def chat():
     messages = data['messages']
     options  = data.get('options', {})
 
-    # Cap tokens — mental health responses don't need to be long
-    max_new_tokens = min(int(options.get('num_predict', 150)), 200)
-    temperature    = float(options.get('temperature', 0.7))
-    top_p          = float(options.get('top_p', 0.9))
+    # Cap tokens — allow richer, empathetic multi-part responses
+    max_new_tokens = min(int(options.get('num_predict', 280)), 350)
+    temperature    = float(options.get('temperature', 0.72))
+    top_p          = float(options.get('top_p', 0.92))
 
     # Format prompt using model's chat template
     try:
@@ -85,7 +79,8 @@ def chat():
         prompt = "\n".join([f"{m['role']}: {m['content']}" for m in messages]) + "\nassistant:\n"
 
     inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
-    input_length = inputs.input_ids.shape[1]
+    inputs = {k: v.to(model.device) for k, v in inputs.items()}
+    input_length = inputs["input_ids"].shape[1]
 
     try:
         start = time.time()
@@ -93,10 +88,13 @@ def chat():
             outputs = model.generate(
                 **inputs,
                 max_new_tokens=max_new_tokens,
-                do_sample=False,              # Greedy decoding — 2-3x faster on CPU
+                do_sample=True,               # Sampling — natural, varied, empathetic
+                temperature=temperature,
+                top_p=top_p,
                 pad_token_id=tokenizer.eos_token_id,
+                eos_token_id=tokenizer.eos_token_id,
                 use_cache=True,               # KV cache enabled
-                repetition_penalty=1.1,       # Avoid loops without sampling overhead
+                no_repeat_ngram_size=4,       # Prevents word-loop repetition
             )
         elapsed = round(time.time() - start, 2)
 
@@ -123,9 +121,8 @@ def chat():
 
 if __name__ == '__main__':
     print("==========================================")
-    print(f" Local HF Server — OPTIMISED FOR CPU     ")
+    print(f" Local HF Server — OPTIMISED FOR GPU     ")
     print(f" Model  : {MODEL_NAME}                   ")
-    print(f" Threads: {NUM_THREADS} (all Ryzen cores)")
     print(f" Port   : http://localhost:{PORT}         ")
     print("==========================================")
     app.run(host='0.0.0.0', port=PORT, debug=False, threaded=True)

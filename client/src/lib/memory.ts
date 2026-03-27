@@ -5,15 +5,16 @@
  * - buildMemoryContext : reads DB → compact ~150-token string injected into system prompt
  * - updateMemoryAsync  : fire-and-forget background update (never blocks response)
  *
- * Zero extra Groq calls for fact extraction (pure rule-based NLP).
- * One cheap 8B-model call every 10 messages for session summarisation.
+ * Zero extra API calls for fact extraction (pure rule-based NLP).
+ * One local model call every 10 messages for session summarisation.
  */
 
 import connectDB from './mongodb';
 import UserMemory, { IMemoryFact } from '@/models/UserMemory';
+import type { LocalModelClient } from './local-model';
 
 // ─── Tuning constants ────────────────────────────────────────────────────────
-const MAX_FACTS = 10;  // evict oldest/least-mentioned beyond this
+const MAX_FACTS = 15;  // more context breadcrumbs for small model
 const MAX_SUMMARIES = 5;   // keep last 5 session summaries
 const SUMMARY_THRESHOLD = 10;  // generate a summary every N messages
 
@@ -112,8 +113,7 @@ export function updateMemoryAsync(
     message: string,
     dominantEmotion: string,
     conversationHistory: Array<{ role: string; content: string }>,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    groqClient: any,                // intentionally `any` — avoids tight coupling to groq-sdk types
+    localClient: LocalModelClient | null,  // properly typed — no more `any`
 ): void {
     // Intentionally NOT awaited — runs entirely in the background
     (async () => {
@@ -187,10 +187,10 @@ export function updateMemoryAsync(
             memory.pendingMessages += 1;
             memory.lastActive = new Date();
 
-            // ── 3. Generate session summary and extract facts every SUMMARY_THRESHOLD messages ──
+            // ── 3. Generate session summary every SUMMARY_THRESHOLD messages ──
             if (
                 memory.pendingMessages >= SUMMARY_THRESHOLD &&
-                groqClient !== null &&
+                localClient !== null &&
                 conversationHistory.length >= 4
             ) {
                 try {
@@ -200,7 +200,7 @@ export function updateMemoryAsync(
                         .join('\n');
 
                     // Extract BOTH summary and long-term facts in one single pass using JSON mode
-                    const parsed = await groqClient.createJsonCompletion(
+                    const parsed = await localClient.createJsonCompletion(
                         [
                             {
                                 role: 'system',
@@ -262,8 +262,9 @@ Return ONLY valid JSON with keys: "summary" and "facts".`,
                     }
 
                     memory.pendingMessages = 0;   // reset countdown
-                } catch {
-                    // Summary generation or JSON parse failed silently — not critical
+                } catch (summarErr) {
+                    // Log but don't surface — memory failure must never block chat
+                    console.warn('[Memory] Summary generation failed:', summarErr);
                 }
             }
 
