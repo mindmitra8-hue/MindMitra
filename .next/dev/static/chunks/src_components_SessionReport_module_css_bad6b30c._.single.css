@@ -1,0 +1,811 @@
+/* [project]/src/components/SessionReport.module.css [app-client] (css) */
+.SessionReport-module__Zbfg3W__overlay {
+  z-index: 9999;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  background: #000000bf;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  animation: .2s SessionReport-module__Zbfg3W__overlayIn;
+  display: flex;
+  position: fixed;
+  inset: 0;
+}
+
+@keyframes SessionReport-module__Zbfg3W__overlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.SessionReport-module__Zbfg3W__modal {
+  background: #0f0a1e;
+  border: 1px solid #a855f740;
+  border-radius: 20px;
+  flex-direction: column;
+  width: 100%;
+  max-width: 860px;
+  max-height: 90vh;
+  animation: .3s cubic-bezier(.34, 1.56, .64, 1) SessionReport-module__Zbfg3W__modalIn;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 0 80px #a855f726, 0 0 0 1px #ffffff0a;
+}
+
+@keyframes SessionReport-module__Zbfg3W__modalIn {
+  from {
+    opacity: 0;
+    transform: scale(.92)translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1)translateY(0);
+  }
+}
+
+.SessionReport-module__Zbfg3W__modalHeader {
+  background: #a855f70f;
+  border-bottom: 1px solid #ffffff0f;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__modalTitle {
+  color: #fff;
+  letter-spacing: .02em;
+  align-items: center;
+  gap: .625rem;
+  font-size: 1rem;
+  font-weight: 600;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__headerActions {
+  align-items: center;
+  gap: .75rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__downloadBtn {
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border: none;
+  border-radius: 8px;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem 1.125rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  transition: all .2s;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__downloadBtn:hover:not(:disabled) {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+
+.SessionReport-module__Zbfg3W__downloadBtn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.SessionReport-module__Zbfg3W__spinner {
+  border: 2px solid #ffffff4d;
+  border-top-color: #fff;
+  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  animation: .7s linear infinite SessionReport-module__Zbfg3W__spin;
+  display: inline-block;
+}
+
+@keyframes SessionReport-module__Zbfg3W__spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.SessionReport-module__Zbfg3W__closeBtn {
+  color: #fff9;
+  cursor: pointer;
+  background: #ffffff0f;
+  border: 1px solid #ffffff14;
+  border-radius: 8px;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  transition: all .2s;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__closeBtn:hover {
+  color: #fff;
+  background: #ffffff1a;
+}
+
+.SessionReport-module__Zbfg3W__modalBody {
+  scrollbar-width: thin;
+  scrollbar-color: #a855f74d transparent;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.SessionReport-module__Zbfg3W__modalBody::-webkit-scrollbar {
+  width: 4px;
+}
+
+.SessionReport-module__Zbfg3W__modalBody::-webkit-scrollbar-track {
+  background: none;
+}
+
+.SessionReport-module__Zbfg3W__modalBody::-webkit-scrollbar-thumb {
+  background: #a855f74d;
+  border-radius: 4px;
+}
+
+.SessionReport-module__Zbfg3W__generatePrompt {
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 2rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__generateIcon {
+  color: #a855f7;
+  background: linear-gradient(135deg, #a855f733, #ec489933);
+  border: 1px solid #a855f74d;
+  border-radius: 20px;
+  justify-content: center;
+  align-items: center;
+  width: 80px;
+  height: 80px;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__generatePrompt h3 {
+  color: #fff;
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.SessionReport-module__Zbfg3W__generatePrompt p {
+  color: #ffffff8c;
+  max-width: 480px;
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.SessionReport-module__Zbfg3W__errorMsg {
+  color: #f87171;
+  background: #ef44441f;
+  border: 1px solid #ef44444d;
+  border-radius: 8px;
+  padding: .75rem 1.25rem;
+  font-size: .85rem;
+}
+
+.SessionReport-module__Zbfg3W__generateBtn {
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border: none;
+  border-radius: 10px;
+  align-items: center;
+  gap: .5rem;
+  margin-top: .5rem;
+  padding: .75rem 2rem;
+  font-size: .95rem;
+  font-weight: 600;
+  transition: all .25s;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__generateBtn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px #a855f759;
+}
+
+.SessionReport-module__Zbfg3W__generateBtn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.SessionReport-module__Zbfg3W__emptyNote {
+  color: #ffffff59;
+  margin: 0;
+  font-size: .8rem;
+}
+
+.SessionReport-module__Zbfg3W__loadingState {
+  text-align: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 2rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__loadingRing {
+  border: 3px solid #a855f733;
+  border-top-color: #a855f7;
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  animation: 1s linear infinite SessionReport-module__Zbfg3W__spin;
+}
+
+.SessionReport-module__Zbfg3W__loadingState h3 {
+  color: #fff;
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.SessionReport-module__Zbfg3W__loadingState p {
+  color: #ffffff80;
+  max-width: 380px;
+  margin: 0;
+  font-size: .875rem;
+}
+
+.SessionReport-module__Zbfg3W__reportContent {
+  color: #fff;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem;
+  font-family: Inter, Segoe UI, sans-serif;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__reportBrandHeader {
+  background: linear-gradient(135deg, #a855f726 0%, #ec489914 100%);
+  border: 1px solid #a855f733;
+  border-radius: 14px;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__brandLogo {
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border-radius: 12px;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 48px;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__brandName {
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.SessionReport-module__Zbfg3W__brandTagline {
+  color: #ffffff73;
+  margin-top: 2px;
+  font-size: .78rem;
+}
+
+.SessionReport-module__Zbfg3W__reportMeta {
+  text-align: right;
+  flex-direction: column;
+  gap: .25rem;
+  margin-left: auto;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__metaItem {
+  color: #ffffff80;
+  justify-content: flex-end;
+  align-items: center;
+  gap: .375rem;
+  font-size: .78rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingSection {
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  display: grid;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingCard, .SessionReport-module__Zbfg3W__riskCard {
+  background: #ffffff0a;
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingCard {
+  align-items: center;
+  gap: 1.25rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingRingWrap {
+  flex-shrink: 0;
+  width: 110px;
+  height: 110px;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingRing {
+  width: 110px;
+  height: 110px;
+  overflow: visible;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingLabel {
+  color: #fff;
+  margin-bottom: .375rem;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.SessionReport-module__Zbfg3W__wellbeingNote {
+  color: #ffffff80;
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.SessionReport-module__Zbfg3W__riskCard {
+  border-style: solid;
+  border-width: 1px;
+  flex-direction: column;
+  gap: .625rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__riskBadge {
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  border-style: solid;
+  border-width: 1px;
+  border-radius: 20px;
+  align-items: center;
+  gap: .5rem;
+  width: fit-content;
+  padding: .375rem .875rem;
+  font-size: .78rem;
+  font-weight: 700;
+  display: inline-flex;
+}
+
+.SessionReport-module__Zbfg3W__riskDot {
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}
+
+.SessionReport-module__Zbfg3W__riskTitle {
+  color: #fff9;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.SessionReport-module__Zbfg3W__riskList {
+  flex-direction: column;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__riskItem {
+  color: #fbbf24;
+  font-size: .82rem;
+}
+
+.SessionReport-module__Zbfg3W__riskNone {
+  color: #fff6;
+  margin: 0;
+  font-size: .82rem;
+}
+
+.SessionReport-module__Zbfg3W__dominantEmotions {
+  border-top: 1px solid #ffffff0f;
+  flex-direction: column;
+  gap: .375rem;
+  margin-top: auto;
+  padding-top: .5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__deLabel {
+  color: #fff6;
+  font-size: .73rem;
+}
+
+.SessionReport-module__Zbfg3W__emotionTags {
+  flex-wrap: wrap;
+  gap: .375rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__emotionTag {
+  color: #c084fc;
+  background: #a855f72e;
+  border: 1px solid #a855f74d;
+  border-radius: 20px;
+  padding: .2rem .625rem;
+  font-size: .73rem;
+}
+
+.SessionReport-module__Zbfg3W__section {
+  flex-direction: column;
+  gap: .875rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__sectionTitle {
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  border-bottom: 1px solid #ffffff12;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+  padding-bottom: .625rem;
+  font-size: .9rem;
+  font-weight: 700;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__sectionIcon {
+  font-style: normal;
+}
+
+.SessionReport-module__Zbfg3W__scoreGrid {
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem 2rem;
+  display: grid;
+}
+
+.SessionReport-module__Zbfg3W__scoreCol {
+  flex-direction: column;
+  gap: .5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__scoreRow {
+  flex-direction: column;
+  gap: .25rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__scoreLabel {
+  color: #ffffff8c;
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+.SessionReport-module__Zbfg3W__scoreBarWrap {
+  align-items: center;
+  gap: .5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__scoreBarTrack {
+  background: #ffffff14;
+  border-radius: 6px;
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+}
+
+.SessionReport-module__Zbfg3W__scoreBarFill {
+  border-radius: 6px;
+  height: 100%;
+  transition: width .6s;
+}
+
+.SessionReport-module__Zbfg3W__scoreValue {
+  color: #ffffffb3;
+  text-align: right;
+  min-width: 30px;
+  font-size: .73rem;
+  font-weight: 700;
+}
+
+.SessionReport-module__Zbfg3W__scoreDisclaimer {
+  color: #ffffff4d;
+  padding-top: .25rem;
+  font-size: .72rem;
+  font-style: italic;
+}
+
+.SessionReport-module__Zbfg3W__summaryText {
+  color: #ffffffbf;
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.7;
+}
+
+.SessionReport-module__Zbfg3W__journeyBox {
+  background: linear-gradient(135deg, #a855f71a, #ec489912);
+  border: 1px solid #a855f733;
+  border-radius: 10px;
+  padding: .875rem 1.125rem;
+}
+
+.SessionReport-module__Zbfg3W__journeyLabel {
+  color: #a855f7;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: .375rem;
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.SessionReport-module__Zbfg3W__journeyText {
+  color: #ffffffa6;
+  font-size: .85rem;
+  line-height: 1.6;
+}
+
+.SessionReport-module__Zbfg3W__themesRow {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__themesLabel {
+  color: #ffffff73;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+
+.SessionReport-module__Zbfg3W__themeTags {
+  flex-wrap: wrap;
+  gap: .375rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__themeTag {
+  color: #818cf8;
+  background: #6366f12e;
+  border: 1px solid #6366f14d;
+  border-radius: 20px;
+  padding: .25rem .75rem;
+  font-size: .73rem;
+}
+
+.SessionReport-module__Zbfg3W__pillGrid {
+  flex-wrap: wrap;
+  gap: .5rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__strengthPill {
+  color: #6ee7b7;
+  background: #10b9811f;
+  border: 1px solid #10b98140;
+  border-radius: 20px;
+  padding: .375rem .875rem;
+  font-size: .8rem;
+}
+
+.SessionReport-module__Zbfg3W__selfCarePill {
+  color: #67e8f9;
+  background: #06b6d41f;
+  border: 1px solid #06b6d440;
+  border-radius: 20px;
+  padding: .375rem .875rem;
+  font-size: .8rem;
+}
+
+.SessionReport-module__Zbfg3W__remediesGrid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: .875rem;
+  display: grid;
+}
+
+.SessionReport-module__Zbfg3W__remedyCard {
+  background: #ffffff08;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  flex-direction: column;
+  gap: .625rem;
+  padding: 1rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__remedyCardHeader {
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  border-bottom: 1px solid #ffffff0f;
+  align-items: center;
+  gap: .375rem;
+  padding-bottom: .5rem;
+  font-size: .78rem;
+  font-weight: 700;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__remedyList {
+  flex-direction: column;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__remedyList li {
+  color: #ffffffa6;
+  padding-left: 1rem;
+  font-size: .8rem;
+  line-height: 1.5;
+  position: relative;
+}
+
+.SessionReport-module__Zbfg3W__remedyList li:before {
+  content: "•";
+  color: #ffffff4d;
+  position: absolute;
+  left: 0;
+}
+
+.SessionReport-module__Zbfg3W__affirmationsGrid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .875rem;
+  display: grid;
+}
+
+.SessionReport-module__Zbfg3W__affirmationCard {
+  color: #fffc;
+  background: linear-gradient(135deg, #a855f71a, #ec489912);
+  border: 1px solid #a855f72e;
+  border-radius: 12px;
+  padding: 1rem 1.125rem;
+  font-size: .85rem;
+  font-style: italic;
+  line-height: 1.55;
+  position: relative;
+}
+
+.SessionReport-module__Zbfg3W__quoteIcon {
+  color: #a855f766;
+  margin-bottom: .25rem;
+  font-size: 2rem;
+  line-height: 1;
+  display: block;
+}
+
+.SessionReport-module__Zbfg3W__supportAdviceBox {
+  background: #ffffff08;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.125rem 1.25rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__supportAdviceBox p {
+  color: #ffffffa6;
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.65;
+}
+
+.SessionReport-module__Zbfg3W__helplineGrid {
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  display: grid;
+}
+
+.SessionReport-module__Zbfg3W__helplineCard {
+  background: #a855f71a;
+  border: 1px solid #a855f733;
+  border-radius: 10px;
+  padding: .75rem 1rem;
+}
+
+.SessionReport-module__Zbfg3W__hlName {
+  color: #ffffff73;
+  margin-bottom: .125rem;
+  font-size: .73rem;
+  font-weight: 500;
+}
+
+.SessionReport-module__Zbfg3W__hlNumber {
+  color: #c084fc;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.SessionReport-module__Zbfg3W__hlHours {
+  color: #ffffff59;
+  margin-top: .125rem;
+  font-size: .68rem;
+}
+
+.SessionReport-module__Zbfg3W__nextStepsList {
+  flex-direction: column;
+  gap: .625rem;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__nextStep {
+  color: #ffffffbf;
+  background: #ffffff08;
+  border: 1px solid #ffffff0f;
+  border-radius: 10px;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  font-size: .85rem;
+  line-height: 1.5;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__stepNumber {
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #ec4899);
+  border-radius: 50%;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 24px;
+  height: 24px;
+  font-size: .72rem;
+  font-weight: 700;
+  display: flex;
+}
+
+.SessionReport-module__Zbfg3W__disclaimer {
+  color: #ffffff59;
+  background: #ffffff06;
+  border: 1px solid #ffffff0d;
+  border-radius: 10px;
+  gap: .625rem;
+  padding: .875rem 1.125rem;
+  font-size: .73rem;
+  line-height: 1.6;
+  display: flex;
+}
+
+@media (max-width: 640px) {
+  .SessionReport-module__Zbfg3W__wellbeingSection, .SessionReport-module__Zbfg3W__scoreGrid, .SessionReport-module__Zbfg3W__remediesGrid, .SessionReport-module__Zbfg3W__helplineGrid, .SessionReport-module__Zbfg3W__affirmationsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .SessionReport-module__Zbfg3W__wellbeingCard {
+    text-align: center;
+    flex-direction: column;
+  }
+
+  .SessionReport-module__Zbfg3W__reportMeta {
+    text-align: left;
+  }
+}
+
+/*# sourceMappingURL=src_components_SessionReport_module_css_bad6b30c._.single.css.map*/

@@ -1,9 +1,12 @@
 import os
 import time
 import torch
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from transformers import AutoModelForCausalLM, AutoTokenizer
+import asyncio
+import tempfile
+import edge_tts
 
 app = Flask(__name__)
 CORS(app)
@@ -11,26 +14,13 @@ CORS(app)
 MODEL_NAME = "Qwen/Qwen3.5-0.8B"
 PORT = 11434
 
-# ── GPU Optimizations ────────────────────────────────────────────────────────
-print(f"Loading {MODEL_NAME} on GPU ...")
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, trust_remote_code=True)
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_NAME,
-    device_map="auto",           
-    torch_dtype=torch.bfloat16,  # bfloat16 for RTX
-    trust_remote_code=True,
-    low_cpu_mem_usage=True,      # Reduce peak RAM during loading
-)
-model.eval()  # Lock into inference mode
+tokenizer = None
+model = None
 
-# ── Warmup pass (so first real request isn't slow) ───────────────────────────
-print("Warming up model...")
-with torch.inference_mode():
-    warmup_input = tokenizer("Hello", return_tensors="pt")
-    warmup_input = {k: v.to(model.device) for k, v in warmup_input.items()}
-    model.generate(**warmup_input, max_new_tokens=5, do_sample=False)
-print("Warmup done. Server ready!")
+# We are bypassing the HuggingFace model loading completely to save RAM
+# and allow the server to run purely as a fast TTS engine.
+print("Running in TTS-only mode (No HF model loaded). Server ready!")
 
 
 @app.route('/api/tags', methods=['GET'])
@@ -56,66 +46,40 @@ def get_tags():
 
 @app.route('/api/chat', methods=['POST'])
 def chat():
+    # Because we disabled the model, we intentionally return an error here.
+    # This automatically triggers your Next.js route.ts to flawlessly "fallback to local NLP response".
+    return jsonify({"error": "Model disabled, falling back to NLP"}), 503
+
+
+@app.route('/api/tts', methods=['POST'])
+def tts():
+    """
+    Generate high-quality realistic TTS using Microsoft Edge's Neural voices.
+    """
     data = request.json
-    if not data or 'messages' not in data:
-        return jsonify({"error": "Invalid request, missing messages array"}), 400
+    if not data or 'text' not in data:
+        return jsonify({"error": "Missing 'text' in request"}), 400
 
-    messages = data['messages']
-    options  = data.get('options', {})
+    text = data['text']
+    # Choose a realistic, warm voice. 'en-US-AvaNeural' is excellent for female voices.
+    # 'en-US-BrianNeural' is a good male alternative.
+    voice = data.get('voice', 'en-US-AvaNeural')
 
-    # Cap tokens — allow richer, empathetic multi-part responses
-    max_new_tokens = min(int(options.get('num_predict', 280)), 350)
-    temperature    = float(options.get('temperature', 0.72))
-    top_p          = float(options.get('top_p', 0.92))
-
-    # Format prompt using model's chat template
-    try:
-        prompt = tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True
-        )
-    except Exception:
-        prompt = "\n".join([f"{m['role']}: {m['content']}" for m in messages]) + "\nassistant:\n"
-
-    inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
-    inputs = {k: v.to(model.device) for k, v in inputs.items()}
-    input_length = inputs["input_ids"].shape[1]
+    async def _generate_audio():
+        communicate = edge_tts.Communicate(text, voice)
+        
+        # We save this to a temp file, then return it via send_file
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
+        temp_file.close() # close so edge_tts can write to it safely
+        
+        await communicate.save(temp_file.name)
+        return temp_file.name
 
     try:
-        start = time.time()
-        with torch.inference_mode():          # Faster than no_grad
-            outputs = model.generate(
-                **inputs,
-                max_new_tokens=max_new_tokens,
-                do_sample=True,               # Sampling — natural, varied, empathetic
-                temperature=temperature,
-                top_p=top_p,
-                pad_token_id=tokenizer.eos_token_id,
-                eos_token_id=tokenizer.eos_token_id,
-                use_cache=True,               # KV cache enabled
-                no_repeat_ngram_size=4,       # Prevents word-loop repetition
-            )
-        elapsed = round(time.time() - start, 2)
-
-        generated = outputs[0][input_length:]
-        response_text = tokenizer.decode(generated, skip_special_tokens=True).strip()
-
-        print(f"[chat] Generated {len(generated)} tokens in {elapsed}s")
-
-        return jsonify({
-            "model": MODEL_NAME,
-            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "message": {
-                "role": "assistant",
-                "content": response_text
-            },
-            "done": True,
-            "eval_duration_seconds": elapsed
-        })
-
+        audio_path = asyncio.run(_generate_audio())
+        return send_file(audio_path, mimetype='audio/mpeg')
     except Exception as e:
-        print(f"Error during generation: {e}")
+        print(f"Error during TTS generation: {e}")
         return jsonify({"error": str(e)}), 500
 
 

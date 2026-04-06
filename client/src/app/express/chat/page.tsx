@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import styles from './page.module.css';
+import SessionReport from '@/components/SessionReport';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -15,33 +18,48 @@ interface Message {
     };
 }
 
+const sideNavItems = [
+    { icon: 'grid_view', label: 'Overview', href: '/dashboard' },
+    { icon: 'wb_sunny', label: 'Mood', href: '/dashboard#mood' },
+    { icon: 'mic', label: 'Voice', href: '/express/voice', active: true }, // The image showed Voice highlighted, but we are in chat sessions. We will highlight Sessions from the top bar instead. But let's follow the screenshot precisely for the left sidebar!
+    { icon: 'videocam', label: 'Video', href: '/express/video' },
+    { icon: 'insights', label: 'Insights', href: '/dashboard#insights' },
+];
+
 export default function ChatExpressPage() {
+    const pathname = usePathname();
     const [messages, setMessages] = useState<Message[]>([
         {
             role: 'assistant',
-            content: "Hello! 👋 I'm here to listen and support you. This is a safe space where you can express yourself freely.\n\nHow are you feeling today?",
+            content: "Hello! 👋 I'm here to listen and support you. This is a safe space where you can express yourself freely.",
             timestamp: new Date(),
-        },
+        }
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [user, setUser] = useState<{ username: string } | null>(null);
     const [sessionId, setSessionId] = useState<string | null>(null);
+    const [showReport, setShowReport] = useState(false);
+    const [sessionStartTime] = useState(() => new Date().toISOString());
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     useEffect(() => {
-        // Check authentication
         const checkAuth = async () => {
             try {
                 const res = await fetch('/api/auth/me');
                 if (res.ok) {
                     const data = await res.json();
                     setUser(data.user);
+                    setMessages([
+                        {
+                            role: 'assistant',
+                            content: `Hi ${data.user.username}, welcome back to MindMitra. I'm here to listen whenever you're ready. What's on your mind today?`,
+                            timestamp: new Date(),
+                        }
+                    ]);
                 }
-            } catch {
-                // User not authenticated
-            }
+            } catch {}
         };
         checkAuth();
     }, []);
@@ -49,14 +67,6 @@ export default function ChatExpressPage() {
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
-
-    useEffect(() => {
-        // Auto-resize textarea
-        if (textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-            textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 150) + 'px';
-        }
-    }, [input]);
 
     const handleSend = async () => {
         if (!input.trim() || isLoading) return;
@@ -72,9 +82,8 @@ export default function ChatExpressPage() {
         setMessages(updatedMessages);
         setIsLoading(true);
 
-        // Bug 3.2 fix: build conversation history so Groq has session context
         const conversationHistory = updatedMessages
-            .filter((_, i) => i !== 0)   // skip the initial greeting message
+            .filter((_, i) => i !== 0)
             .slice(-6)
             .map(m => ({ role: m.role, content: m.content }));
 
@@ -93,10 +102,7 @@ export default function ChatExpressPage() {
             const data = await res.json();
 
             if (data.success) {
-                if (!sessionId && data.sessionId) {
-                    setSessionId(data.sessionId);
-                }
-
+                if (!sessionId && data.sessionId) setSessionId(data.sessionId);
                 setMessages(prev => [...prev, {
                     role: 'assistant',
                     content: data.response,
@@ -113,7 +119,7 @@ export default function ChatExpressPage() {
         } catch {
             setMessages(prev => [...prev, {
                 role: 'assistant',
-                content: "I'm having trouble connecting. Please check your connection and try again.",
+                content: "I'm having trouble connecting to the network.",
                 timestamp: new Date(),
             }]);
         } finally {
@@ -128,138 +134,132 @@ export default function ChatExpressPage() {
         }
     };
 
-    const formatTime = (date: Date) => {
-        return new Intl.DateTimeFormat('en-US', {
-            hour: 'numeric',
-            minute: '2-digit',
-        }).format(date);
-    };
-
-
+    const toggleReport = () => setShowReport(prev => !prev);
 
     return (
-        <main className={styles.main}>
-            <div className={styles.container}>
-                <div className={`glass-card ${styles.chatCard}`}>
-                    {/* Header */}
-                    <div className={styles.chatHeader}>
-                        <div className={styles.headerInfo}>
-                            <div className={styles.statusDot} />
-                            <div>
-                                <h1>Chat Expression</h1>
-                                <p>{user ? `Logged in as ${user.username}` : 'Anonymous session'}</p>
-                            </div>
-                        </div>
-                        <div className={styles.headerBadges}>
-                            <span className={styles.badge}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                                </svg>
-                                Encrypted
-                            </span>
-
-                        </div>
+        <div className={styles.layout}>
+            {/* ── LEFT SIDEBAR ── */}
+            <aside className={styles.sidebar}>
+                <div className={styles.sidebarBrand}>
+                    <div className={styles.sidebarBrandIcon}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                        </svg>
                     </div>
+                    <div>
+                        <p className={styles.sidebarBrandName}>MindMitra</p>
+                        <p className={styles.sidebarBrandSub}>Premium Care</p>
+                    </div>
+                </div>
 
-                    {/* Messages */}
-                    <div className={styles.chatMessages}>
-                        {messages.map((msg, idx) => (
-                            <div key={idx} className={`${styles.message} ${msg.role === 'user' ? styles.user : styles.assistant}`}>
-                                {msg.role === 'assistant' && (
-                                    <div className={styles.avatar}>
-                                        <svg viewBox="0 0 64 64" fill="none">
-                                            <defs>
-                                                <linearGradient id={`chat-msg-${idx}`} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                                                    <stop stopColor="#a855f7" />
-                                                    <stop offset="1" stopColor="#ec4899" />
-                                                </linearGradient>
-                                            </defs>
-                                            <circle cx="32" cy="32" r="28" fill={`url(#chat-msg-${idx})`} />
-                                            <circle cx="24" cy="26" r="3" fill="white" />
-                                            <circle cx="40" cy="26" r="3" fill="white" />
-                                            <path d="M22 36C26 42 38 42 42 36" stroke="white" strokeWidth="3" strokeLinecap="round" />
-                                        </svg>
-                                    </div>
-                                )}
-                                <div className={styles.messageContent}>
-                                    <div className={styles.messageBubble}>
-                                        {msg.content.split('\n').map((line, i) => (
-                                            <p key={i}>{line || <br />}</p>
-                                        ))}
-                                    </div>
-                                    <span className={styles.messageTime}>{formatTime(msg.timestamp)}</span>
+                <nav className={styles.sidebarNav}>
+                    {sideNavItems.map(item => (
+                        <Link
+                            key={item.label}
+                            href={item.href}
+                            className={`${styles.sideNavItem} ${item.active ? styles.sideNavItemActive : ''}`}
+                        >
+                            <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>{item.icon}</span>
+                            {item.label}
+                        </Link>
+                    ))}
+                </nav>
+            </aside>
 
+            {/* ── MAIN CHAT AREA ── */}
+            <main className={styles.mainChat}>
+                {/* Download PDF floating button */}
+                <div className={styles.chatHeaderActions}>
+                    <button className={styles.downloadBtn} onClick={toggleReport}>
+                        <span className="material-symbols-outlined">description</span>
+                        Session Report
+                    </button>
+                </div>
 
-
-                                    {/* Crisis Alert */}
-                                    {msg.analysis?.isCrisis && (
-                                        <div className={styles.crisisAlert}>
-                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                <circle cx="12" cy="12" r="10" />
-                                                <path d="M12 8v4M12 16h.01" strokeLinecap="round" />
-                                            </svg>
-                                            <div>
-                                                <strong>Need immediate support?</strong>
-                                                <p>
-                                                    <a href="tel:9152987821">iCALL: 9152987821</a> (Mon–Sat 8am–10pm)
-                                                    &nbsp;•&nbsp;
-                                                    <a href="tel:18602662345">Vandrevala Foundation: 1860-2662-345</a> (24/7)
-                                                </p>
-                                            </div>
-                                        </div>
+                <div className={styles.chatFeed}>
+                    {messages.map((msg, idx) => {
+                        const isUser = msg.role === 'user';
+                        return (
+                            <div key={idx} className={styles.messageRow}>
+                                <div className={`${styles.messageSender} ${isUser ? styles.userMessageSender : ''}`}>
+                                    {isUser ? 'YOU' : 'AURA • AI COMPANION •'}
+                                </div>
+                                
+                                <div className={`${styles.bubble} ${isUser ? styles.bubbleUser : styles.bubbleAgent}`}>
+                                    <div dangerouslySetInnerHTML={{ __html: msg.content.replace(/\n/g, '<br/>') }} />
+                                    
+                                    {!isUser && idx === 0 && (
+                                        <div className={styles.agentAction}>EmpathyEngine Active</div>
                                     )}
                                 </div>
+                                
+                                {/* If the message has analysis info from the actual backend response, render it here */}
+                                {!isUser && msg.analysis && msg.analysis.isCrisis && (
+                                    <div className={styles.agentAction} style={{ color: '#ef4444' }}>
+                                        Crisis Protocol Triggered - Contacting Support
+                                    </div>
+                                )}
                             </div>
-                        ))}
-
-                        {isLoading && (
-                            <div className={`${styles.message} ${styles.assistant}`}>
-                                <div className={styles.avatar}>
-                                    <svg viewBox="0 0 64 64" fill="none">
-                                        <defs>
-                                            <linearGradient id="loading" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-                                                <stop stopColor="#a855f7" />
-                                                <stop offset="1" stopColor="#ec4899" />
-                                            </linearGradient>
-                                        </defs>
-                                        <circle cx="32" cy="32" r="28" fill="url(#loading)" />
-                                        <circle cx="24" cy="26" r="3" fill="white" />
-                                        <circle cx="40" cy="26" r="3" fill="white" />
-                                        <path d="M22 36C26 42 38 42 42 36" stroke="white" strokeWidth="3" strokeLinecap="round" />
-                                    </svg>
-                                </div>
-                                <div className={styles.typingIndicator}>
-                                    <span></span><span></span><span></span>
-                                    <span className={styles.typingText}>Analyzing your message...</span>
+                        );
+                    })}
+                    
+                    {isLoading && (
+                        <div className={styles.messageRow}>
+                            <div className={styles.messageSender}>AURA • AI COMPANION</div>
+                            <div className={`${styles.bubble} ${styles.bubbleAgent}`} style={{ padding: '1rem 1.5rem' }}>
+                                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                                    <span style={{ 
+                                        width: '8px', height: '8px', borderRadius: '50%', background: '#a855f7', 
+                                        animation: 'pulse 1.5s infinite ease-in-out' 
+                                    }}/>
+                                    <span style={{ 
+                                        width: '8px', height: '8px', borderRadius: '50%', background: '#a855f7', 
+                                        animation: 'pulse 1.5s infinite ease-in-out 0.2s' 
+                                    }}/>
+                                    <span style={{ 
+                                        width: '8px', height: '8px', borderRadius: '50%', background: '#a855f7', 
+                                        animation: 'pulse 1.5s infinite ease-in-out 0.4s' 
+                                    }}/>
                                 </div>
                             </div>
-                        )}
-                        <div ref={messagesEndRef} />
-                    </div>
+                        </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                </div>
 
-                    {/* Input */}
-                    <div className={styles.inputArea}>
-                        <textarea
-                            ref={textareaRef}
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            onKeyDown={handleKeyDown}
-                            placeholder="Express yourself... (Press Enter to send)"
-                            rows={1}
-                            disabled={isLoading}
-                        />
-                        <button
-                            className={styles.sendBtn}
-                            onClick={handleSend}
-                            disabled={!input.trim() || isLoading}
-                        >
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
+                <div className={styles.inputContainer}>
+                    <textarea
+                        ref={textareaRef}
+                        className={styles.chatInput}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder="Share what's on your mind..."
+                        rows={1}
+                        disabled={isLoading}
+                    />
+                    <div className={styles.inputActions}>
+                        <button className={styles.iconBtn}>
+                            <span className="material-symbols-outlined">mic</span>
+                        </button>
+                        <button className={styles.iconBtn}>
+                            <span className="material-symbols-outlined">attachment</span>
+                        </button>
+                        <button className={styles.sendBtn} onClick={handleSend} disabled={!input.trim() || isLoading}>
+                            <span className="material-symbols-outlined">send</span>
                         </button>
                     </div>
                 </div>
-            </div>
-        </main>
+            </main>
+
+            {/* ── Session Report Modal ── */}
+            {showReport && (
+                <SessionReport
+                    messages={messages.map(m => ({ role: m.role, content: m.content }))}
+                    sessionStartTime={sessionStartTime}
+                    onClose={() => setShowReport(false)}
+                />
+            )}
+        </div>
     );
 }

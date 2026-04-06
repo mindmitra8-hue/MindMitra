@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './FloatingChat.module.css';
+import SessionReport from './SessionReport';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -25,6 +26,8 @@ export default function FloatingChat() {
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [showReport, setShowReport] = useState(false);
+    const [sessionStartTime] = useState(() => new Date().toISOString());
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -127,11 +130,32 @@ export default function FloatingChat() {
                             <p>End-to-end encrypted • No data stored</p>
                         </div>
                     </div>
-                    <button className={styles.closeBtn} onClick={() => setIsOpen(false)}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <button
+                            onClick={() => setShowReport(true)}
+                            title="Generate Session Report"
+                            style={{
+                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                width: '28px', height: '28px',
+                                background: 'rgba(168,85,247,0.15)',
+                                border: '1px solid rgba(168,85,247,0.3)',
+                                borderRadius: '7px', color: '#c084fc', cursor: 'pointer',
+                            }}
+                        >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" strokeLinecap="round" strokeLinejoin="round"/>
+                                <polyline points="14 2 14 8 20 8" strokeLinecap="round" strokeLinejoin="round"/>
+                                <line x1="16" y1="13" x2="8" y2="13" strokeLinecap="round" strokeLinejoin="round"/>
+                                <line x1="16" y1="17" x2="8" y2="17" strokeLinecap="round" strokeLinejoin="round"/>
+                                <polyline points="10 9 9 9 8 9" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                        </button>
+                        <button className={styles.closeBtn} onClick={() => setIsOpen(false)}>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div className={styles.chatMessages}>
@@ -210,6 +234,15 @@ export default function FloatingChat() {
                     <span>Encrypted • Anonymous • Never stored</span>
                 </div>
             </div>
+
+            {/* Report Modal */}
+            {showReport && (
+                <SessionReport
+                    messages={messages.map(m => ({ role: m.role, content: m.content }))}
+                    sessionStartTime={sessionStartTime}
+                    onClose={() => setShowReport(false)}
+                />
+            )}
         </>
     );
 }

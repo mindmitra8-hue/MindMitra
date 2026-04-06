@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import styles from './page.module.css';
-import BloomNav from '@/components/BloomNav';
 
 interface DayTrend {
     day: string;
@@ -136,7 +135,6 @@ export default function TrendsPage() {
 
     return (
         <main className={styles.main}>
-            <BloomNav />
             <div className={styles.container}>
                 <Link href="/dashboard" className={styles.backLink}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

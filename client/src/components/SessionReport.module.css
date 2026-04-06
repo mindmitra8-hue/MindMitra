@@ -1,0 +1,626 @@
+/* ═══════════════════════════════════════════════════════════
+   SessionReport.module.css — MindMitra PDF Session Report
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Overlay & Modal ─────────────────────────────────────── */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: overlayIn 0.2s ease;
+}
+@keyframes overlayIn { from { opacity: 0 } to { opacity: 1 } }
+
+.modal {
+    background: #0f0a1e;
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 860px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(168, 85, 247, 0.15), 0 0 0 1px rgba(255,255,255,0.04);
+    animation: modalIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes modalIn { from { opacity: 0; transform: scale(0.92) translateY(20px) } to { opacity: 1; transform: scale(1) translateY(0) } }
+
+/* ── Modal Header ─────────────────────────────────────────── */
+.modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(168, 85, 247, 0.06);
+    flex-shrink: 0;
+}
+
+.modalTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    letter-spacing: 0.02em;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.downloadBtn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.125rem;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.downloadBtn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.downloadBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+
+.closeBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.closeBtn:hover { background: rgba(255,255,255,0.1); color: white; }
+
+/* ── Modal Body ───────────────────────────────────────────── */
+.modalBody {
+    overflow-y: auto;
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168,85,247,0.3) transparent;
+}
+.modalBody::-webkit-scrollbar { width: 4px; }
+.modalBody::-webkit-scrollbar-track { background: transparent; }
+.modalBody::-webkit-scrollbar-thumb { background: rgba(168,85,247,0.3); border-radius: 4px; }
+
+/* ── Generate Prompt ──────────────────────────────────────── */
+.generatePrompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.generateIcon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(236,72,153,0.2));
+    border: 1px solid rgba(168,85,247,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a855f7;
+}
+
+.generatePrompt h3 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+}
+.generatePrompt p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.55);
+    max-width: 480px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.errorMsg {
+    padding: 0.75rem 1.25rem;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    color: #f87171;
+    font-size: 0.85rem;
+}
+
+.generateBtn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 2rem;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    margin-top: 0.5rem;
+}
+.generateBtn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(168,85,247,0.35); }
+.generateBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.emptyNote {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.35);
+    margin: 0;
+}
+
+/* ── Loading State ────────────────────────────────────────── */
+.loadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 4rem 2rem;
+    text-align: center;
+}
+
+.loadingRing {
+    width: 64px;
+    height: 64px;
+    border: 3px solid rgba(168,85,247,0.2);
+    border-top-color: #a855f7;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loadingState h3 { color: white; font-size: 1.1rem; margin: 0; }
+.loadingState p { color: rgba(255,255,255,0.5); font-size: 0.875rem; max-width: 380px; margin: 0; }
+
+/* ── Report Content ───────────────────────────────────────── */
+.reportContent {
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    color: white;
+}
+
+/* ── Brand Header ────────────────────────────────────────── */
+.reportBrandHeader {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, rgba(168,85,247,0.15) 0%, rgba(236,72,153,0.08) 100%);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 14px;
+}
+
+.brandLogo {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.brandName {
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.brandTagline {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.45);
+    margin-top: 2px;
+}
+
+.reportMeta {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-align: right;
+}
+
+.metaItem {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    justify-content: flex-end;
+}
+
+/* ── Wellbeing + Risk ─────────────────────────────────────── */
+.wellbeingSection {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.wellbeingCard, .riskCard {
+    padding: 1.25rem 1.5rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+}
+
+.wellbeingCard {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.wellbeingRingWrap {
+    flex-shrink: 0;
+    width: 110px;
+    height: 110px;
+}
+
+.wellbeingRing {
+    width: 110px;
+    height: 110px;
+    overflow: visible;
+}
+
+.wellbeingLabel {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 0.375rem;
+}
+
+.wellbeingNote {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.55;
+}
+
+/* Risk Card */
+.riskCard {
+    border-width: 1px;
+    border-style: solid;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.riskBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-width: 1px;
+    border-style: solid;
+    width: fit-content;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.riskDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.riskTitle {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.riskList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.riskItem { font-size: 0.82rem; color: #fbbf24; }
+.riskNone { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin: 0; }
+
+.dominantEmotions { display: flex; flex-direction: column; gap: 0.375rem; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.06); }
+.deLabel { font-size: 0.73rem; color: rgba(255,255,255,0.4); }
+.emotionTags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.emotionTag { padding: 0.2rem 0.625rem; background: rgba(168,85,247,0.18); border: 1px solid rgba(168,85,247,0.3); border-radius: 20px; font-size: 0.73rem; color: #c084fc; }
+
+/* ── Section ──────────────────────────────────────────────── */
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.sectionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 0;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.sectionIcon { font-style: normal; }
+
+/* ── Score Bars ───────────────────────────────────────────── */
+.scoreGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 2rem;
+}
+
+.scoreCol { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.scoreRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.scoreLabel { font-size: 0.75rem; color: rgba(255,255,255,0.55); font-weight: 500; }
+.scoreBarWrap { display: flex; align-items: center; gap: 0.5rem; }
+.scoreBarTrack { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; }
+.scoreBarFill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+.scoreValue { font-size: 0.73rem; font-weight: 700; color: rgba(255,255,255,0.7); min-width: 30px; text-align: right; }
+
+.scoreDisclaimer {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    font-style: italic;
+    padding-top: 0.25rem;
+}
+
+/* ── Summary / Journey ────────────────────────────────────── */
+.summaryText {
+    font-size: 0.875rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    margin: 0;
+}
+
+.journeyBox {
+    padding: 0.875rem 1.125rem;
+    background: linear-gradient(135deg, rgba(168,85,247,0.1), rgba(236,72,153,0.07));
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 10px;
+}
+
+.journeyLabel {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #a855f7;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.375rem;
+}
+
+.journeyText { font-size: 0.85rem; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+.themesRow { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.themesLabel { font-size: 0.75rem; color: rgba(255,255,255,0.45); white-space: nowrap; }
+.themeTags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.themeTag { padding: 0.25rem 0.75rem; background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.3); border-radius: 20px; font-size: 0.73rem; color: #818cf8; }
+
+/* ── Pill Grid ────────────────────────────────────────────── */
+.pillGrid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.strengthPill {
+    padding: 0.375rem 0.875rem;
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #6ee7b7;
+}
+
+.selfCarePill {
+    padding: 0.375rem 0.875rem;
+    background: rgba(6,182,212,0.12);
+    border: 1px solid rgba(6,182,212,0.25);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    color: #67e8f9;
+}
+
+/* ── Remedies ─────────────────────────────────────────────── */
+.remediesGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.875rem;
+}
+
+.remedyCard {
+    padding: 1rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.remedyCardHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.remedyList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.remedyList li {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.5;
+    padding-left: 1rem;
+    position: relative;
+}
+
+.remedyList li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: rgba(255,255,255,0.3);
+}
+
+/* ── Affirmations ─────────────────────────────────────────── */
+.affirmationsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.875rem;
+}
+
+.affirmationCard {
+    padding: 1rem 1.125rem;
+    background: linear-gradient(135deg, rgba(168,85,247,0.1), rgba(236,72,153,0.07));
+    border: 1px solid rgba(168,85,247,0.18);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.55;
+    font-style: italic;
+    position: relative;
+}
+
+.quoteIcon {
+    font-size: 2rem;
+    color: rgba(168,85,247,0.4);
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+/* ── Professional Support ─────────────────────────────────── */
+.supportAdviceBox {
+    padding: 1.125rem 1.25rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.supportAdviceBox p { font-size: 0.85rem; color: rgba(255,255,255,0.65); line-height: 1.65; margin: 0; }
+
+.helplineGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+.helplineCard {
+    padding: 0.75rem 1rem;
+    background: rgba(168,85,247,0.1);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 10px;
+}
+
+.hlName { font-size: 0.73rem; color: rgba(255,255,255,0.45); font-weight: 500; margin-bottom: 0.125rem; }
+.hlNumber { font-size: 1rem; font-weight: 700; color: #c084fc; }
+.hlHours { font-size: 0.68rem; color: rgba(255,255,255,0.35); margin-top: 0.125rem; }
+
+/* ── Next Steps ───────────────────────────────────────────── */
+.nextStepsList { display: flex; flex-direction: column; gap: 0.625rem; }
+
+.nextStep {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.5;
+}
+
+.stepNumber {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7, #ec4899);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+}
+
+/* ── Disclaimer ───────────────────────────────────────────── */
+.disclaimer {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.875rem 1.125rem;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px;
+    font-size: 0.73rem;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.6;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .wellbeingSection { grid-template-columns: 1fr; }
+    .scoreGrid { grid-template-columns: 1fr; }
+    .remediesGrid { grid-template-columns: 1fr; }
+    .helplineGrid { grid-template-columns: 1fr; }
+    .affirmationsGrid { grid-template-columns: 1fr; }
+    .wellbeingCard { flex-direction: column; text-align: center; }
+    .reportMeta { text-align: left; }
+}

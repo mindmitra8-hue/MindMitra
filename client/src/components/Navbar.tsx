@@ -69,30 +69,19 @@ export default function Navbar() {
     }
 
     return (
-        <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+        <nav className="navbar">
             <div className="logo-container">
-                <Link href="/dashboard">
-                    <svg className="logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="logo-grad" x1="20" y1="20" x2="80" y2="80">
-                                <stop stopColor="#8b5cf6" />
-                                <stop offset="1" stopColor="#a855f7" />
-                            </linearGradient>
-                        </defs>
-                        <path
-                            d="M50 85C50 85 20 75 20 45C20 25 35 15 50 15C65 15 80 25 80 45C80 75 50 85 50 85Z"
-                            stroke="url(#logo-grad)"
-                            strokeWidth="3"
-                            strokeLinejoin="round"
-                        />
-                        <path
-                            d="M50 25V75M35 35C35 35 40 45 50 45C60 45 65 35 65 35"
-                            stroke="url(#logo-grad)"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                        />
-                    </svg>
-                    <span className="logo-text">Mind Mitra</span>
+                <Link href="/dashboard" style={{ textDecoration: 'none' }}>
+                    <span className="logo-text" style={{ 
+                        fontFamily: "var(--font-heading)",
+                        fontSize: "1.2rem",
+                        fontWeight: 700,
+                        background: "linear-gradient(90deg, #A855F7, #D946EF)",
+                        WebkitBackgroundClip: "text",
+                        WebkitTextFillColor: "transparent"
+                    }}>
+                        MindMitra
+                    </span>
                 </Link>
             </div>
 
@@ -103,23 +92,25 @@ export default function Navbar() {
                     </Link>
                 </li>
                 <li>
-                    <Link href="/journal" className={pathname === '/journal' ? 'active' : ''}>
+                    <Link href="/express/chat" className={pathname === '/express/chat' ? 'active' : ''}>
+                        Sessions
+                    </Link>
+                </li>
+                <li>
+                    <Link href="/journal" className={pathname?.startsWith('/journal') ? 'active' : ''}>
                         Journal
                     </Link>
                 </li>
                 <li>
-                    <Link href="/about" className={pathname === '/about' ? 'active' : ''}>
-                        About
-                    </Link>
-                </li>
-                <li>
-                    <Link href="/express" className={pathname?.startsWith('/express') ? 'active' : ''}>
-                        Express
+                    <Link href="/ghost-chat" className={pathname === '/ghost-chat' ? 'active' : ''}>
+                        Ghost Chat
                     </Link>
                 </li>
             </ul>
 
             <div className="nav-actions">
+                <span className="material-symbols-outlined" style={{ color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}>notifications</span>
+                <span className="material-symbols-outlined" style={{ color: '#94a3b8', fontSize: '1.2rem', cursor: 'pointer' }}>settings</span>
                 <Link
                     href="/profile"
                     style={{
@@ -127,31 +118,20 @@ export default function Navbar() {
                         alignItems: 'center',
                         gap: '0.5rem',
                         textDecoration: 'none',
-                        padding: '0.3rem 0.7rem 0.3rem 0.3rem',
-                        borderRadius: '999px',
-                        border: '1px solid rgba(139,92,246,0.2)',
-                        background: pathname === '/profile' ? 'rgba(139,92,246,0.1)' : 'transparent',
-                        transition: 'background 0.2s',
+                        padding: '0.2rem',
+                        borderRadius: '50%',
+                        border: '2px solid rgba(139,92,246,0.3)',
                     }}
                 >
                     <span style={{
-                        width: '28px', height: '28px', borderRadius: '50%',
+                        width: '32px', height: '32px', borderRadius: '50%',
                         background: 'linear-gradient(135deg,#7c3aed,#ec4899)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         fontSize: '0.7rem', fontWeight: 700, color: '#fff', flexShrink: 0,
                     }}>
-                        {user?.username?.slice(0, 2).toUpperCase()}
-                    </span>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 500 }}>
-                        {user?.username}
+                        {user?.username?.slice(0, 2).toUpperCase() || 'M'}
                     </span>
                 </Link>
-                <Link href="/ghost-chat" className="btn-ghost">
-                    Ghost Chat
-                </Link>
-                <button className="btn-ghost" onClick={handleLogout}>
-                    Logout
-                </button>
             </div>
         </nav>
     );
