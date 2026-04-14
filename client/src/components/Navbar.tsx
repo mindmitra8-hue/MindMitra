@@ -92,7 +92,7 @@ export default function Navbar() {
                     </Link>
                 </li>
                 <li>
-                    <Link href="/express/chat" className={pathname === '/express/chat' ? 'active' : ''}>
+                    <Link href="/sessions" className={pathname === '/sessions' ? 'active' : ''}>
                         Sessions
                     </Link>
                 </li>
