@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import styles from './page.module.css';
 import Onboarding from '@/components/Onboarding';
+import { jsPDF } from 'jspdf';
+import html2canvas from 'html2canvas';
 
 interface User {
     id: string;
@@ -24,6 +26,7 @@ interface EmotionDist {
 
 interface Trends {
     weeklyMoodTrend: DayTrend[];
+    monthlyMoodTrend?: DayTrend[];
     emotionDistribution: EmotionDist[];
     averageSentiment: number;
     totalSessions: number;
@@ -96,7 +99,7 @@ function ActivityChart({ data }: { data: DayTrend[] }) {
                             />
                         </div>
                         <span className={`${styles.chartLabel} ${isHighest && hasData ? styles.chartLabelPeak : ''}`}>
-                            {d.day.toUpperCase().slice(0, 3)}
+                            {data.length > 7 ? (d.day.split(' ')[1] || d.day) : d.day.toUpperCase().slice(0, 3)}
                         </span>
                     </div>
                 );
@@ -215,6 +218,37 @@ export default function DashboardPage() {
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
+    const handleExportData = async () => {
+        const element = document.querySelector(`.${styles.container}`) as HTMLElement;
+        if (!element) return;
+        
+        try {
+            const canvas = await html2canvas(element, { scale: 2, useCORS: true });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            
+            let position = 0;
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            
+            // Handle multi-page PDF safely if the dashboard is very tall
+            if (pdfHeight > pageHeight) {
+                while (position < pdfHeight) {
+                    pdf.addImage(imgData, 'PNG', 0, position === 0 ? 0 : -position, pdfWidth, pdfHeight);
+                    position += pageHeight;
+                    if (position < pdfHeight) pdf.addPage();
+                }
+            } else {
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+            }
+            
+            pdf.save("mindmitra_report.pdf");
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+        }
+    };
+
     const defaultChartData = [
         { day: 'Mon', averageScore: 0.2 },
         { day: 'Tue', averageScore: 0.45 },
@@ -225,13 +259,21 @@ export default function DashboardPage() {
         { day: 'Sun', averageScore: 0.15 },
     ];
     let chartData = defaultChartData;
-    if (trends?.weeklyMoodTrend?.length) {
+    if (chartView === '7' && trends?.weeklyMoodTrend?.length) {
         // Find existing days, merge into default pattern so it always stays 7 bars
         const userDays = new Map(trends.weeklyMoodTrend.map(d => [d.day.substring(0,3).toLowerCase(), d.averageScore]));
         chartData = defaultChartData.map(d => ({
             day: d.day,
             averageScore: userDays.get(d.day.toLowerCase()) ?? 0
         }));
+    } else if (chartView === '30' && trends?.monthlyMoodTrend?.length) {
+        chartData = trends.monthlyMoodTrend;
+    } else if (chartView === '30') {
+        const now = new Date();
+        chartData = Array.from({length: 30}).map((_, i) => {
+            const d = new Date(now.getTime() - (29 - i) * 24 * 60 * 60 * 1000);
+            return { day: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), averageScore: 0 };
+        });
     }
 
     const sentimentInfo = getSentimentLabel(trends?.averageSentiment ?? 0.2);
@@ -481,7 +523,7 @@ export default function DashboardPage() {
                             </div>
                             <span className={styles.actionBtnLabel}>Session History</span>
                         </Link>
-                        <button className={styles.actionBtn}>
+                        <button className={styles.actionBtn} onClick={handleExportData}>
                             <div className={styles.actionBtnIcon} style={{ background: 'rgba(148,163,184,0.1)', color: '#94a3b8' }}>
                                 <span className="material-symbols-outlined" style={{ fontSize: '1.25rem' }}>share</span>
                             </div>

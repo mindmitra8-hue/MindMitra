@@ -51,6 +51,32 @@ export async function GET(request: NextRequest) {
             averageScore: data.sum / data.count,
         }));
 
+        const monthlyScores = (mentalHistory?.emotionalScores ?? [])
+            .filter((s: { timestamp: Date }) => new Date(s.timestamp) > oneMonthAgo);
+
+        // Monthly averages (last 30 days array pre-filled)
+        const last30DaysArray: string[] = [];
+        for (let i = 29; i >= 0; i--) {
+            const d30 = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+            last30DaysArray.push(d30.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+        }
+
+        const monthlyAverages: { [key: string]: { sum: number; count: number } } = {};
+        last30DaysArray.forEach(d => { monthlyAverages[d] = { sum: 0, count: 0 }; });
+
+        monthlyScores.forEach((score: { timestamp: Date; score: number }) => {
+            const dKey = new Date(score.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            if (monthlyAverages[dKey]) {
+                monthlyAverages[dKey].sum += score.score;
+                monthlyAverages[dKey].count++;
+            }
+        });
+
+        const monthlyMoodTrend = last30DaysArray.map(day => ({
+            day,
+            averageScore: monthlyAverages[day].count > 0 ? monthlyAverages[day].sum / monthlyAverages[day].count : 0,
+        }));
+
         // Emotion distribution
         const emotionCounts: { [key: string]: number } = {};
         weeklyScores.forEach((s: { emotion: string }) => {
@@ -95,6 +121,7 @@ export async function GET(request: NextRequest) {
             success: true,
             trends: {
                 weeklyMoodTrend,
+                monthlyMoodTrend,
                 emotionDistribution,
                 vocabularyTrend,
                 averageSentiment,
